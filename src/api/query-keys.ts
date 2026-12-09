@@ -1,0 +1,34 @@
+export const queryKeys = {
+  health: ['health'] as const,
+  business: {
+    all: ['business'] as const,
+    detail: () => [...queryKeys.business.all, 'detail'] as const,
+  },
+  conversations: {
+    all: ['conversations'] as const,
+    list: () => [...queryKeys.conversations.all, 'list'] as const,
+    messages: (conversationId: string) =>
+      [...queryKeys.conversations.all, 'messages', conversationId] as const,
+  },
+  catalog: {
+    all: ['catalog'] as const,
+    list: () => [...queryKeys.catalog.all, 'list'] as const,
+    detail: (id: string) => [...queryKeys.catalog.all, 'detail', id] as const,
+  },
+  staff: {
+    all: ['staff'] as const,
+    list: () => [...queryKeys.staff.all, 'list'] as const,
+  },
+  appointments: {
+    all: ['appointments'] as const,
+    day: (date: string) =>
+      [...queryKeys.appointments.all, 'day', date] as const,
+    book: (from: string, to: string, staffId: string, status: string) =>
+      [...queryKeys.appointments.all, 'book', from, to, staffId, status] as const,
+  },
+  operator: {
+    all: ['operator'] as const,
+    whatsapp: (businessId: string) =>
+      [...queryKeys.operator.all, 'whatsapp', businessId] as const,
+  },
+} as const

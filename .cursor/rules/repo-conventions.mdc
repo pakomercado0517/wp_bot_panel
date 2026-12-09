@@ -1,0 +1,15 @@
+---
+description: Convenciones del panel — features, @/, español UI, sin mocks en prod
+alwaysApply: true
+---
+
+# Convenciones del repo
+
+- UI y mensajes al usuario en **español** (como login/auth existentes).
+- Imports con alias `@/` (`@/api/…`, `@/features/…`, `@/lib/…`).
+- Estructura: `src/features/<dominio>/` para páginas y helpers de UI; `src/api/` para red.
+- Naming: archivos kebab-case; componentes PascalCase; hooks `use*`.
+- Features cableadas a la API: **sin mocks** en el flujo de producción.
+- Errores de formulario: Zod en cliente + `VALIDATION_ERROR` / `getValidationFieldErrors` de la API.
+- Estilos: tokens existentes (`light-*`, `gutter-*`, `font-*`); no inventar un design system nuevo.
+- No tocar auth salvo bug o contrato cambiado.

@@ -1,0 +1,17 @@
+---
+description: Integración panel↔API según api-panel.md (multi-tenant, polling, JWT)
+alwaysApply: true
+---
+
+# Panel ↔ API
+
+Fuente: `backend/docs/frontend/api-panel.md` (y `auth.md` para auth).
+
+- `businessId` solo del JWT: nunca en body/query.
+- El panel **no** envía mensajes a WhatsApp; solo lista, handoff y settings.
+- Sin WebSockets/SSE: polling (`refetchInterval`) o botón «Actualizar».
+- JWT ~15 min; ante `401` `UNAUTHORIZED` → limpiar sesión y login (ya en `api()`).
+- Bot global: `PATCH /api/business/bot`. Handoff por chat: take/return.
+- Catálogo: `price` es **number** al escribir y **string** (`"250.00"`) en response.
+- Horarios: `weekday` 0=domingo…6=sábado; horas `"HH:mm"`. Enviar `hours` reemplaza todo el set.
+- Base URL: `VITE_API_URL` (ver `.env.example`). Puerto real puede diferir del default 3000.

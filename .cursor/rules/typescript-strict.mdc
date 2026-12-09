@@ -1,0 +1,23 @@
+---
+description: Tipado estricto — sin any, contratos API tipados, narrowing de errores
+alwaysApply: true
+---
+
+# Tipado estricto
+
+- Prohibido `any`, `as any`, `Record<string, any>` y genéricos flojos (`api<any>`).
+- Preferir tipos explícitos alineados a la API (`src/api/types.ts` y contratos en `backend/src/types/`).
+- `unknown` solo con narrowing inmediato (type guards / `instanceof`).
+- Casts (`as T`) solo cuando el contrato está garantizado (p. ej. respuesta de `api<T>`).
+- Errores de red: `instanceof ApiRequestError` y ramificar por `error.error.code`, no solo por status.
+- Usar discriminated unions / type guards para enums de dominio (`HandoffStatus`, `MessageAuthor`).
+
+```ts
+// ❌ BAD
+const data = await api<any>('/api/business')
+catch (e: any) { toast(e.message) }
+
+// ✅ GOOD
+const data = await api<BusinessSettings>('/api/business')
+if (error instanceof ApiRequestError && error.error.code === 'VALIDATION_ERROR') { … }
+```

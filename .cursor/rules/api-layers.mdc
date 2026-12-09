@@ -1,0 +1,23 @@
+---
+description: Capas API por dominio, api&lt;T&gt; concreto y React Query tipado
+globs: src/api/**/*.{ts,tsx},src/features/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Capas API
+
+- Un módulo por dominio en `src/api/<dominio>.ts` (`auth`, `conversations`, `business`, `catalog`).
+- Tipos compartidos / contratos en `src/api/types.ts`; no duplicar shapes en las páginas.
+- Toda llamada usa `api<T>(…)` con `T` concreto (nunca `unknown`/`any` como T de éxito).
+- Query keys tipados en `src/api/query-keys.ts`; invalidar con esas keys tras mutations.
+- Features consumen `src/api/*` + React Query; no `fetch` directo ni URLs hardcodeadas.
+- Auth ya cableada (`client.ts`, `auth.ts`, `features/auth/*`): no rehacerla salvo necesidad.
+
+```ts
+// ✅ GOOD
+export function listConversations() {
+  return api<ConversationListItem[]>('/api/conversations')
+}
+
+useQuery({ queryKey: queryKeys.conversations.list(), queryFn: listConversations })
+```
