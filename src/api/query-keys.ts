@@ -3,6 +3,10 @@ export const queryKeys = {
   business: {
     all: ['business'] as const,
     detail: () => [...queryKeys.business.all, 'detail'] as const,
+    whatsappStatus: () =>
+      [...queryKeys.business.all, 'whatsapp', 'status'] as const,
+    whatsappConnection: () =>
+      [...queryKeys.business.all, 'whatsapp', 'connection'] as const,
   },
   conversations: {
     all: ['conversations'] as const,

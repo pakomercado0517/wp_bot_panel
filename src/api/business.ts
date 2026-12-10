@@ -4,6 +4,7 @@ import type {
   BusinessSettings,
   UpdateBotBody,
   UpdateBusinessBody,
+  WhatsappConnection,
 } from '@/api/types'
 
 export function getBusiness(): Promise<BusinessSettings> {
@@ -25,5 +26,15 @@ export function updateBotStatus(
   return api<BotStatusResponse>('/api/business/bot', {
     method: 'PATCH',
     body: JSON.stringify(body),
+  })
+}
+
+export function getBusinessWhatsapp(): Promise<WhatsappConnection> {
+  return api<WhatsappConnection>('/api/business/whatsapp')
+}
+
+export function connectBusinessWhatsapp(): Promise<WhatsappConnection> {
+  return api<WhatsappConnection>('/api/business/whatsapp/connection', {
+    method: 'POST',
   })
 }

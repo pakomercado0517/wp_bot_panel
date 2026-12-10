@@ -12,6 +12,7 @@ import {
 import { resendVerification } from '@/api/auth'
 import { ApiHealthBanner } from '@/components/api-health-banner'
 import { useAuth } from '@/features/auth/auth-context'
+import { WhatsappReconnect } from '@/features/business/whatsapp-reconnect'
 import { cn } from '@/lib/utils'
 import { paths } from '@/routes/paths'
 
@@ -175,6 +176,7 @@ export function AppShell() {
             ) : null}
           </div>
         ) : null}
+        <WhatsappReconnect />
         {sessionExpiringSoon ? (
           <div
             role="status"

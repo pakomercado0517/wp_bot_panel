@@ -26,8 +26,6 @@ import {
 } from '@/api/conversations'
 import { queryKeys } from '@/api/query-keys'
 import type { BusinessSettings } from '@/api/types'
-import { cn } from '@/lib/utils'
-import { paths } from '@/routes/paths'
 import { FALLBACK_TIME_ZONE } from '@/features/agenda/appointment-time'
 import {
   authorToRole,
@@ -43,6 +41,9 @@ import {
   type ConversationFilter,
   type MessageRole,
 } from '@/features/conversations/conversation-ui'
+import { WhatsAppText } from '@/features/conversations/whatsapp-text'
+import { cn } from '@/lib/utils'
+import { paths } from '@/routes/paths'
 
 /**
  * El backend limita el panel a 100 req / 15 min por IP.
@@ -614,9 +615,10 @@ export function ConversationsPage() {
                             : null}
                         </span>
                         <div className={bubbleClass(role)}>
-                          <p className="whitespace-pre-wrap text-pretty font-body text-body-md">
-                            {message.body}
-                          </p>
+                          <WhatsAppText
+                            text={message.body}
+                            className="whitespace-pre-wrap text-pretty font-body text-body-md"
+                          />
                         </div>
                       </div>
                     )

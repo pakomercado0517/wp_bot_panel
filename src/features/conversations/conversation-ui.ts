@@ -17,6 +17,12 @@ const FLOW_STEP_LABELS: Record<ConversationListItem['flowStep'], string> = {
   BOOK_DATE: 'Elegir fecha',
   BOOK_SLOT: 'Elegir horario',
   BOOK_CONFIRM: 'Confirmar cita',
+  MY_APPOINTMENTS: 'Mis citas',
+  APPOINTMENT_ACTION: 'Cancelar o cambiar',
+  CANCEL_CONFIRM: 'Confirmar cancelación',
+  RESCHEDULE_DATE: 'Elegir día',
+  RESCHEDULE_SLOT: 'Elegir horario',
+  RESCHEDULE_CONFIRM: 'Confirmar cambio',
 }
 
 export function handoffToMode(status: HandoffStatus): ChatMode {
