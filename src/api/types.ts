@@ -32,6 +32,12 @@ export type FlowStep =
   | 'BOOK_DATE'
   | 'BOOK_SLOT'
   | 'BOOK_CONFIRM'
+  | 'MY_APPOINTMENTS'
+  | 'APPOINTMENT_ACTION'
+  | 'CANCEL_CONFIRM'
+  | 'RESCHEDULE_DATE'
+  | 'RESCHEDULE_SLOT'
+  | 'RESCHEDULE_CONFIRM'
 
 export type MessageAuthor = 'CUSTOMER' | 'BOT' | 'HUMAN'
 export type MessageDirection = 'INBOUND' | 'OUTBOUND'
