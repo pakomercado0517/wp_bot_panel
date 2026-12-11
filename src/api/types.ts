@@ -111,6 +111,7 @@ export type BusinessSettings = {
   mapsUrl: string | null
   paymentMethods: string | null
   handoffTimeoutMinutes: number
+  cleanupMinutes: number
   hours: BusinessHourItem[]
 }
 
@@ -120,6 +121,7 @@ export type UpdateBusinessBody = {
   address?: string | null
   mapsUrl?: string | null
   paymentMethods?: string
+  cleanupMinutes?: number
   hours?: BusinessHourInput[]
 }
 

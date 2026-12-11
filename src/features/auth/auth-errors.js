@@ -1,0 +1,46 @@
+import { ApiRequestError } from '@/api/client';
+import { getValidationFieldErrors } from '@/api/types';
+const RATE_LIMIT_COOLDOWN_MS = 60_000;
+export function getAuthSubmitError(error) {
+    if (!(error instanceof ApiRequestError)) {
+        return 'No se pudo completar la solicitud. Intenta de nuevo.';
+    }
+    switch (error.error.code) {
+        case 'INVALID_CREDENTIALS':
+            return 'Email o contraseña incorrectos.';
+        case 'OPERATOR_UNAUTHORIZED':
+            return 'La clave no coincide. Escríbela de nuevo.';
+        case 'EMAIL_TAKEN':
+            return 'Ese email ya está registrado.';
+        case 'EVOLUTION_INSTANCE_TAKEN':
+            return 'Ese nombre de instancia de WhatsApp ya está en uso.';
+        case 'RATE_LIMITED':
+            return (error.error.message ||
+                'Demasiados intentos. Intenta de nuevo más tarde.');
+        case 'VALIDATION_ERROR':
+            return error.error.message || 'Revisa los datos del formulario.';
+        default:
+            return error.error.message || 'Ocurrió un error. Intenta de nuevo.';
+    }
+}
+export function getAuthFieldErrors(error, fieldMap) {
+    if (!(error instanceof ApiRequestError)) {
+        return {};
+    }
+    const raw = getValidationFieldErrors(error.error);
+    if (!fieldMap) {
+        return raw;
+    }
+    const mapped = {};
+    for (const [apiField, message] of Object.entries(raw)) {
+        mapped[fieldMap[apiField] ?? apiField] = message;
+    }
+    return mapped;
+}
+export function isRateLimited(error) {
+    return (error instanceof ApiRequestError &&
+        (error.status === 429 || error.error.code === 'RATE_LIMITED'));
+}
+export function getRateLimitCooldownMs() {
+    return RATE_LIMIT_COOLDOWN_MS;
+}
