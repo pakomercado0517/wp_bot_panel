@@ -14,6 +14,10 @@ export const queryKeys = {
     messages: (conversationId: string) =>
       [...queryKeys.conversations.all, 'messages', conversationId] as const,
   },
+  closures: {
+    all: ['closures'] as const,
+    list: () => [...queryKeys.closures.all, 'list'] as const,
+  },
   catalog: {
     all: ['catalog'] as const,
     list: () => [...queryKeys.catalog.all, 'list'] as const,

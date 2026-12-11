@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useForm, useFieldArray } from 'react-hook-form'
+import { useForm, useFieldArray, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ApiRequestError } from '@/api/client'
 import { getBusiness, updateBusiness } from '@/api/business'
 import { queryKeys } from '@/api/query-keys'
-import type { BusinessSettings, UpdateBusinessBody } from '@/api/types'
+import type {
+  BusinessHourInput,
+  BusinessSettings,
+  UpdateBusinessBody,
+} from '@/api/types'
 import { getValidationFieldErrors } from '@/api/types'
+import { ClosuresSection } from '@/features/business/closures-section'
 import {
   businessFormSchema,
   defaultHoursForm,
@@ -24,11 +29,16 @@ function toFormValues(data: BusinessSettings): BusinessFormValues {
     if (!match) {
       return day
     }
+    const hasBreak =
+      match.breakStartsAt !== null && match.breakEndsAt !== null
     return {
       weekday: day.weekday,
       enabled: true,
       opensAt: match.opensAt,
       closesAt: match.closesAt,
+      breakEnabled: hasBreak,
+      breakStartsAt: match.breakStartsAt ?? day.breakStartsAt,
+      breakEndsAt: match.breakEndsAt ?? day.breakEndsAt,
     }
   })
 
@@ -47,13 +57,18 @@ function toUpdateBody(
   current: BusinessSettings | undefined,
 ): UpdateBusinessBody {
   const body: UpdateBusinessBody = {
-    hours: values.hours
-      .filter((h) => h.enabled)
-      .map(({ weekday, opensAt, closesAt }) => ({
-        weekday,
-        opensAt,
-        closesAt,
-      })),
+    hours: values.hours.filter((h) => h.enabled).map((hour) => {
+      const row: BusinessHourInput = {
+        weekday: hour.weekday,
+        opensAt: hour.opensAt,
+        closesAt: hour.closesAt,
+      }
+      if (hour.breakEnabled) {
+        row.breakStartsAt = hour.breakStartsAt
+        row.breakEndsAt = hour.breakEndsAt
+      }
+      return row
+    }),
   }
 
   const trimmedTimezone = values.timezone.trim()
@@ -124,6 +139,7 @@ export function BusinessPage() {
   })
 
   const { fields } = useFieldArray({ control, name: 'hours' })
+  const hoursWatch = useWatch({ control, name: 'hours' })
 
   useEffect(() => {
     if (businessQuery.data) {
@@ -204,11 +220,12 @@ export function BusinessPage() {
       </header>
 
       <main className="min-h-0 flex-1 overflow-y-auto px-gutter-lg py-gutter-lg">
+        <div className="mx-auto flex max-w-3xl flex-col gap-gutter-lg">
         <form
           onSubmit={(event) => {
             void handleSubmit(onSubmit)(event)
           }}
-          className="mx-auto flex max-w-3xl flex-col gap-gutter-lg"
+          className="flex flex-col gap-gutter-lg"
         >
           <section className="flex flex-col gap-gutter-md">
             <h2 className="font-title text-title-lg text-light-on-surface">
@@ -335,7 +352,8 @@ export function BusinessPage() {
               </h2>
               <p className="font-body text-body-sm text-light-on-surface-variant">
                 Al guardar se reemplaza el horario completo. Desmarca un día
-                para cerrarlo.
+                para cerrarlo. La hora de comida es del negocio: WhatsApp no
+                ofrece citas en ese tramo.
               </p>
             </div>
 
@@ -344,61 +362,118 @@ export function BusinessPage() {
                 const label =
                   WEEKDAY_LABELS.find((d) => d.weekday === field.weekday)
                     ?.label ?? `Día ${field.weekday}`
+                const day = hoursWatch?.[index]
+                const dayEnabled = day?.enabled ?? false
+                const breakEnabled = day?.breakEnabled ?? false
                 return (
                   <li
                     key={field.id}
-                    className="grid grid-cols-[auto_1fr] items-center gap-gutter-md rounded border border-light-outline-variant/70 bg-light-surface-container-lowest px-gutter-md py-gutter-sm sm:grid-cols-[140px_auto_1fr_1fr]"
+                    className="flex flex-col gap-gutter-sm rounded border border-light-outline-variant/70 bg-light-surface-container-lowest px-gutter-md py-gutter-sm"
                   >
-                    <label className="inline-flex items-center gap-gutter-sm">
-                      <input
-                        type="checkbox"
-                        className="size-4 accent-light-primary"
-                        {...register(`hours.${index}.enabled`)}
-                      />
-                      <span className="font-label text-label-md text-light-on-surface">
-                        {label}
-                      </span>
-                    </label>
-                    <input
-                      type="hidden"
-                      {...register(`hours.${index}.weekday`, {
-                        valueAsNumber: true,
-                      })}
-                    />
-                    <label className="flex flex-col gap-gutter-xs sm:col-span-1">
-                      <span className="font-label text-label-sm text-light-on-surface-variant">
-                        Abre
-                      </span>
-                      <input
-                        className={cn(fieldClassName, 'font-mono')}
-                        aria-invalid={Boolean(
-                          errors.hours?.[index]?.opensAt,
-                        )}
-                        {...register(`hours.${index}.opensAt`)}
-                      />
-                      {errors.hours?.[index]?.opensAt ? (
-                        <span className="font-body text-body-sm text-light-error">
-                          {errors.hours[index].opensAt.message}
+                    <div className="grid grid-cols-[auto_1fr] items-center gap-gutter-md sm:grid-cols-[140px_1fr_1fr]">
+                      <label className="inline-flex items-center gap-gutter-sm">
+                        <input
+                          type="checkbox"
+                          className="size-4 accent-light-primary"
+                          {...register(`hours.${index}.enabled`)}
+                        />
+                        <span className="font-label text-label-md text-light-on-surface">
+                          {label}
                         </span>
-                      ) : null}
-                    </label>
-                    <label className="flex flex-col gap-gutter-xs">
-                      <span className="font-label text-label-sm text-light-on-surface-variant">
-                        Cierra
-                      </span>
+                      </label>
                       <input
-                        className={cn(fieldClassName, 'font-mono')}
-                        aria-invalid={Boolean(
-                          errors.hours?.[index]?.closesAt,
-                        )}
-                        {...register(`hours.${index}.closesAt`)}
+                        type="hidden"
+                        {...register(`hours.${index}.weekday`, {
+                          valueAsNumber: true,
+                        })}
                       />
-                      {errors.hours?.[index]?.closesAt ? (
-                        <span className="font-body text-body-sm text-light-error">
-                          {errors.hours[index].closesAt.message}
+                      <label className="flex flex-col gap-gutter-xs">
+                        <span className="font-label text-label-sm text-light-on-surface-variant">
+                          Abre
                         </span>
-                      ) : null}
-                    </label>
+                        <input
+                          className={cn(fieldClassName, 'font-mono')}
+                          aria-invalid={Boolean(
+                            errors.hours?.[index]?.opensAt,
+                          )}
+                          {...register(`hours.${index}.opensAt`)}
+                        />
+                        {errors.hours?.[index]?.opensAt ? (
+                          <span className="font-body text-body-sm text-light-error">
+                            {errors.hours[index].opensAt.message}
+                          </span>
+                        ) : null}
+                      </label>
+                      <label className="flex flex-col gap-gutter-xs">
+                        <span className="font-label text-label-sm text-light-on-surface-variant">
+                          Cierra
+                        </span>
+                        <input
+                          className={cn(fieldClassName, 'font-mono')}
+                          aria-invalid={Boolean(
+                            errors.hours?.[index]?.closesAt,
+                          )}
+                          {...register(`hours.${index}.closesAt`)}
+                        />
+                        {errors.hours?.[index]?.closesAt ? (
+                          <span className="font-body text-body-sm text-light-error">
+                            {errors.hours[index].closesAt.message}
+                          </span>
+                        ) : null}
+                      </label>
+                    </div>
+                    {dayEnabled ? (
+                      <div className="flex flex-col gap-gutter-sm border-t border-light-outline-variant/50 pt-gutter-sm sm:pl-[calc(140px+var(--spacing-gutter-md))]">
+                        <label className="inline-flex items-center gap-gutter-sm">
+                          <input
+                            type="checkbox"
+                            className="size-4 accent-light-primary"
+                            {...register(`hours.${index}.breakEnabled`)}
+                          />
+                          <span className="font-label text-label-md text-light-on-surface">
+                            Hora de comida
+                          </span>
+                        </label>
+                        {breakEnabled ? (
+                          <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+                            <label className="flex flex-col gap-gutter-xs">
+                              <span className="font-label text-label-sm text-light-on-surface-variant">
+                                Empieza
+                              </span>
+                              <input
+                                className={cn(fieldClassName, 'font-mono')}
+                                aria-invalid={Boolean(
+                                  errors.hours?.[index]?.breakStartsAt,
+                                )}
+                                {...register(`hours.${index}.breakStartsAt`)}
+                              />
+                              {errors.hours?.[index]?.breakStartsAt ? (
+                                <span className="font-body text-body-sm text-light-error">
+                                  {errors.hours[index].breakStartsAt.message}
+                                </span>
+                              ) : null}
+                            </label>
+                            <label className="flex flex-col gap-gutter-xs">
+                              <span className="font-label text-label-sm text-light-on-surface-variant">
+                                Termina
+                              </span>
+                              <input
+                                className={cn(fieldClassName, 'font-mono')}
+                                aria-invalid={Boolean(
+                                  errors.hours?.[index]?.breakEndsAt,
+                                )}
+                                {...register(`hours.${index}.breakEndsAt`)}
+                              />
+                              {errors.hours?.[index]?.breakEndsAt ? (
+                                <span className="font-body text-body-sm text-light-error">
+                                  {errors.hours[index].breakEndsAt.message}
+                                </span>
+                              ) : null}
+                            </label>
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </li>
                 )
               })}
@@ -433,6 +508,8 @@ export function BusinessPage() {
             </button>
           </div>
         </form>
+        <ClosuresSection timezone={business.timezone} />
+        </div>
       </main>
     </div>
   )
