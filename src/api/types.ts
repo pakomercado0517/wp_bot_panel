@@ -88,12 +88,16 @@ export type BusinessHourItem = {
   weekday: number
   opensAt: string
   closesAt: string
+  breakStartsAt: string | null
+  breakEndsAt: string | null
 }
 
 export type BusinessHourInput = {
   weekday: number
   opensAt: string
   closesAt: string
+  breakStartsAt?: string | null
+  breakEndsAt?: string | null
 }
 
 export type BusinessSettings = {
@@ -117,6 +121,17 @@ export type UpdateBusinessBody = {
   mapsUrl?: string | null
   paymentMethods?: string
   hours?: BusinessHourInput[]
+}
+
+export type BusinessClosure = {
+  id: string
+  date: string
+  label: string | null
+}
+
+export type CreateClosureBody = {
+  date: string
+  label?: string
 }
 
 export type BotStatusResponse = {

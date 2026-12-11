@@ -16,6 +16,9 @@ export const businessHourFormSchema = z
     enabled: z.boolean(),
     opensAt: z.string(),
     closesAt: z.string(),
+    breakEnabled: z.boolean(),
+    breakStartsAt: z.string(),
+    breakEndsAt: z.string(),
   })
   .superRefine((day, ctx) => {
     if (!day.enabled) {
@@ -42,6 +45,50 @@ export const businessHourFormSchema = z
         code: 'custom',
         path: ['closesAt'],
         message: 'Debe ser posterior a la hora de apertura',
+      })
+    }
+    if (!day.breakEnabled) {
+      return
+    }
+    const breakStartValid = TIME_OF_DAY_REGEX.test(day.breakStartsAt)
+    const breakEndValid = TIME_OF_DAY_REGEX.test(day.breakEndsAt)
+    if (!breakStartValid) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['breakStartsAt'],
+        message: 'Usa formato HH:mm',
+      })
+    }
+    if (!breakEndValid) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['breakEndsAt'],
+        message: 'Usa formato HH:mm',
+      })
+    }
+    if (opensValid && breakStartValid && day.breakStartsAt <= day.opensAt) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['breakStartsAt'],
+        message: 'Debe ser posterior a la hora de apertura',
+      })
+    }
+    if (
+      breakStartValid &&
+      breakEndValid &&
+      day.breakEndsAt <= day.breakStartsAt
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['breakEndsAt'],
+        message: 'Debe ser posterior al inicio de la comida',
+      })
+    }
+    if (closesValid && breakEndValid && day.breakEndsAt >= day.closesAt) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['breakEndsAt'],
+        message: 'Debe ser anterior a la hora de cierre',
       })
     }
   })
@@ -74,5 +121,8 @@ export function defaultHoursForm(): BusinessHourFormValue[] {
     enabled: false,
     opensAt: '10:00',
     closesAt: '19:00',
+    breakEnabled: false,
+    breakStartsAt: '14:00',
+    breakEndsAt: '16:00',
   }))
 }
