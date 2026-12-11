@@ -48,6 +48,7 @@ function toFormValues(data: BusinessSettings): BusinessFormValues {
     address: data.address ?? '',
     mapsUrl: data.mapsUrl ?? '',
     paymentMethods: data.paymentMethods ?? '',
+    cleanupMinutes: data.cleanupMinutes ?? 0,
     hours,
   }
 }
@@ -57,6 +58,7 @@ function toUpdateBody(
   current: BusinessSettings | undefined,
 ): UpdateBusinessBody {
   const body: UpdateBusinessBody = {
+    cleanupMinutes: values.cleanupMinutes,
     hours: values.hours.filter((h) => h.enabled).map((hour) => {
       const row: BusinessHourInput = {
         weekday: hour.weekday,
@@ -134,6 +136,7 @@ export function BusinessPage() {
       address: '',
       mapsUrl: '',
       paymentMethods: '',
+      cleanupMinutes: 0,
       hours: defaultHoursForm(),
     },
   })
@@ -167,7 +170,8 @@ export function BusinessPage() {
             field === 'welcomeMessage' ||
             field === 'address' ||
             field === 'mapsUrl' ||
-            field === 'paymentMethods'
+            field === 'paymentMethods' ||
+            field === 'cleanupMinutes'
           ) {
             setError(field, { message })
           } else if (field === 'hours') {
@@ -356,6 +360,32 @@ export function BusinessPage() {
                 ofrece citas en ese tramo.
               </p>
             </div>
+
+            <label className="flex max-w-xs flex-col gap-gutter-xs">
+              <span className="font-label text-label-md text-light-on-surface">
+                Margen entre citas (minutos)
+              </span>
+              <input
+                type="number"
+                min={0}
+                max={120}
+                step={1}
+                inputMode="numeric"
+                className={cn(fieldClassName, 'font-mono')}
+                aria-invalid={Boolean(errors.cleanupMinutes)}
+                {...register('cleanupMinutes', { valueAsNumber: true })}
+              />
+              <span className="font-body text-body-sm text-light-on-surface-variant">
+                El mismo número aplica a todos los servicios. 0 no agrega
+                tiempo. El menú de WhatsApp sigue mostrando solo la duración
+                del servicio.
+              </span>
+              {errors.cleanupMinutes ? (
+                <span className="font-body text-body-sm text-light-error">
+                  {errors.cleanupMinutes.message}
+                </span>
+              ) : null}
+            </label>
 
             <ul className="flex flex-col gap-gutter-sm">
               {fields.map((field, index) => {

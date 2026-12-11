@@ -99,6 +99,11 @@ export const businessFormSchema = z.object({
   address: z.string(),
   mapsUrl: optionalUrlSchema,
   paymentMethods: z.string(),
+  cleanupMinutes: z
+    .number({ error: 'Ingresa un número entero entre 0 y 120' })
+    .int('Ingresa un número entero entre 0 y 120')
+    .min(0, 'El margen debe estar entre 0 y 120 minutos')
+    .max(120, 'El margen debe estar entre 0 y 120 minutos'),
   hours: z.array(businessHourFormSchema),
 })
 
