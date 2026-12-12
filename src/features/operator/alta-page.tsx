@@ -214,7 +214,9 @@ export function AltaPage() {
                 </h1>
                 <p className="font-body text-body-md text-light-on-surface-variant">
                   {created.businessName} ya tiene cuenta. {created.ownerName} entra con{' '}
-                  {created.email}. Escanea el código para dejar el número conectado.
+                  {created.email}. Escanea el código para dejar el número conectado. El
+                  asistente queda apagado hasta que lo activen en el panel, cuando
+                  horarios y servicios ya estén cargados.
                 </p>
               </div>
               <WhatsappQr
