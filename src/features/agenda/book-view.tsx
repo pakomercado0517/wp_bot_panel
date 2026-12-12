@@ -55,6 +55,17 @@ type BookViewProps = {
   timeZone: string
   timeZoneReady: boolean
   staff: StaffMember[]
+  rangeMode: BookRangeMode
+}
+
+function statusBadgeClass(status: AppointmentStatus): string {
+  if (status === 'CONFIRMED') {
+    return 'bg-success-container text-on-success-container'
+  }
+  if (status === 'PENDING') {
+    return 'bg-warning-container text-on-warning-container'
+  }
+  return 'bg-light-surface-container-high text-light-on-surface-variant'
 }
 
 function isRateLimitedError(error: unknown): boolean {
@@ -87,9 +98,13 @@ function citaPhrase(count: number): string {
   return count === 1 ? '1 cita' : `${count} citas`
 }
 
-export function BookView({ timeZone, timeZoneReady, staff }: BookViewProps) {
+export function BookView({
+  timeZone,
+  timeZoneReady,
+  staff,
+  rangeMode,
+}: BookViewProps) {
   const queryClient = useQueryClient()
-  const [rangeMode, setRangeMode] = useState<BookRangeMode>('upcoming')
   const [staffId, setStaffId] = useState('')
   const [status, setStatus] = useState<StatusFilter>('')
   const [staffNotice, setStaffNotice] = useState<string | null>(null)
@@ -151,44 +166,23 @@ export function BookView({ timeZone, timeZoneReady, staff }: BookViewProps) {
     (item) => wallDateKey(item.startsAt, timeZone) === today,
   ).length
 
+  const summary = `${citaPhrase(appointments.length)} en el rango · ${citaPhrase(todayCount)} hoy`
+
   return (
     <div className="flex flex-col gap-gutter-md">
-      <div className="flex flex-wrap items-end justify-between gap-gutter-md">
-        <h2
-          id="book-heading"
-          className="font-title text-title-lg text-light-on-surface"
-        >
-          {rangeMode === 'recent' ? 'Citas recientes' : 'Próximas citas'}
-        </h2>
-        <div
-          className="flex flex-wrap gap-gutter-xs"
-          role="tablist"
-          aria-label="Rango del libro"
-        >
-          <RangeButton
-            selected={rangeMode === 'upcoming'}
-            onClick={() => {
-              setStaffNotice(null)
-              setRangeMode('upcoming')
-            }}
-            label="Próximas"
-          />
-          <RangeButton
-            selected={rangeMode === 'recent'}
-            onClick={() => {
-              setStaffNotice(null)
-              setRangeMode('recent')
-            }}
-            label="Recientes"
-          />
-        </div>
-      </div>
+      {bookQuery.isSuccess ? (
+        <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+          {summary}
+        </p>
+      ) : null}
 
-      <div className="flex flex-wrap gap-gutter-md">
-        <label className="flex min-w-48 flex-col gap-gutter-xs">
-          <span className="font-label text-label-md">Persona</span>
+      <div className="grid grid-cols-2 gap-gutter-sm md:gap-gutter-md lg:grid-cols-[220px_220px]">
+        <label className="flex min-w-0 flex-col gap-1 md:gap-gutter-xs">
+          <span className="font-label text-label-sm text-light-on-surface md:text-label-md">
+            Persona
+          </span>
           <select
-            className={fieldClassName}
+            className={cn(fieldClassName, 'w-full')}
             value={staffId}
             onChange={(event) => {
               setStaffNotice(null)
@@ -203,10 +197,12 @@ export function BookView({ timeZone, timeZoneReady, staff }: BookViewProps) {
             ))}
           </select>
         </label>
-        <label className="flex min-w-40 flex-col gap-gutter-xs">
-          <span className="font-label text-label-md">Estado</span>
+        <label className="flex min-w-0 flex-col gap-1 md:gap-gutter-xs">
+          <span className="font-label text-label-sm text-light-on-surface md:text-label-md">
+            Estado
+          </span>
           <select
-            className={fieldClassName}
+            className={cn(fieldClassName, 'w-full')}
             value={status}
             onChange={(event) => {
               const value = event.target.value
@@ -270,11 +266,7 @@ export function BookView({ timeZone, timeZoneReady, staff }: BookViewProps) {
           No hay reservaciones en este rango.
         </p>
       ) : (
-        <div className="flex flex-col gap-gutter-lg">
-          <p className="font-body text-body-sm text-light-on-surface-variant">
-            {citaPhrase(appointments.length)} en el rango · {citaPhrase(todayCount)}{' '}
-            hoy
-          </p>
+        <div className="flex flex-col gap-gutter-md">
           {groups.map((group) => (
             <section key={group.date || 'sin-fecha'} className="flex flex-col gap-gutter-sm">
               <h3 className="font-title text-title-md text-light-on-surface">
@@ -299,33 +291,6 @@ export function BookView({ timeZone, timeZoneReady, staff }: BookViewProps) {
   )
 }
 
-function RangeButton({
-  selected,
-  onClick,
-  label,
-}: {
-  selected: boolean
-  onClick: () => void
-  label: string
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={selected}
-      onClick={onClick}
-      className={cn(
-        'rounded px-gutter-sm py-gutter-xs font-label text-label-md transition-colors duration-state-change ease-state-change',
-        selected
-          ? 'bg-light-primary text-light-on-primary'
-          : 'bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-container-high',
-      )}
-    >
-      {label}
-    </button>
-  )
-}
-
 function BookRow({
   item,
   timeZone,
@@ -338,43 +303,56 @@ function BookRow({
   onCancel: (item: AppointmentBookItem) => void
 }) {
   const cancelled = item.status === 'CANCELLED'
+  const timeLabel = `${formatClock(item.startsAt, timeZone)} – ${formatClock(item.endsAt, timeZone)}`
   return (
     <li
       className={cn(
-        'flex flex-wrap items-start justify-between gap-gutter-md rounded border border-light-outline-variant/70 bg-light-surface-container-lowest px-gutter-md py-gutter-sm',
+        'flex flex-col gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md md:flex-row md:items-center md:justify-between md:gap-gutter-md lg:gap-gutter-lg lg:p-gutter-lg',
         cancelled && 'bg-light-surface-container',
       )}
     >
-      <div
-        className={cn(
-          'min-w-0',
-          cancelled && 'text-light-outline line-through',
-        )}
-      >
-        <p className="font-label text-label-md text-light-on-surface">
-          {formatClock(item.startsAt, timeZone)}
-          {' – '}
-          {formatClock(item.endsAt, timeZone)}
-        </p>
-        <p className="font-body text-body-md text-light-on-surface">
-          {appointmentCustomerLabel(item.customer)}
-        </p>
-        <p className="font-mono text-mono-sm text-light-outline">
-          {item.customer.phoneNumber}
-        </p>
-        <p className="font-body text-body-sm text-light-on-surface-variant">
-          {item.service.name} · {item.staff.name}
-        </p>
-        <p className="font-label text-label-sm text-light-outline">
-          {appointmentStatusLabel(item.status)}
-        </p>
+      <div className="flex min-w-0 flex-col gap-gutter-sm md:flex-row md:items-start md:gap-gutter-md lg:gap-gutter-lg">
+        <div className="flex items-center justify-between gap-gutter-sm md:w-28 md:shrink-0 md:flex-col md:items-start md:gap-gutter-xs lg:w-32">
+          <span
+            className={cn(
+              'font-mono text-mono-sm text-light-on-surface tabular-nums',
+              cancelled && 'text-light-outline line-through',
+            )}
+          >
+            {timeLabel}
+          </span>
+          <span
+            className={cn(
+              'inline-flex items-center self-start rounded-full px-2 py-0.5 font-label text-label-sm whitespace-nowrap md:px-gutter-sm',
+              statusBadgeClass(item.status),
+            )}
+          >
+            {appointmentStatusLabel(item.status)}
+          </span>
+        </div>
+        <div
+          className={cn(
+            'flex min-w-0 flex-col gap-0.5',
+            cancelled && 'text-light-outline line-through',
+          )}
+        >
+          <span className="font-title text-title-md text-light-on-surface">
+            {appointmentCustomerLabel(item.customer)}
+          </span>
+          <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+            {item.customer.phoneNumber}
+          </span>
+          <span className="font-body text-body-sm text-light-on-surface-variant">
+            {item.service.name} · {item.staff.name}
+          </span>
+        </div>
       </div>
       {cancelled ? null : (
         <button
           type="button"
           disabled={cancelling}
           onClick={() => onCancel(item)}
-          className="inline-flex items-center rounded border border-light-error/40 px-gutter-sm py-gutter-xs font-label text-label-md text-light-error transition-colors duration-state-change ease-state-change hover:bg-light-error-container disabled:opacity-60"
+          className="w-full shrink-0 rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-1.5 font-label text-label-md whitespace-nowrap text-light-error transition-colors duration-state-change ease-state-change hover:bg-light-error-container/40 disabled:opacity-60 md:w-auto md:px-gutter-sm lg:px-gutter-md"
         >
           Cancelar cita
         </button>
