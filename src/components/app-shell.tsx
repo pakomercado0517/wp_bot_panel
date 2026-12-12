@@ -1,47 +1,11 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router'
-import {
-  AlertTriangle,
-  CalendarDays,
-  LogOut,
-  Mail,
-  MessagesSquare,
-  Scissors,
-  Store,
-} from 'lucide-react'
+import { Outlet } from 'react-router'
+import { AlertTriangle, LogOut, Mail } from 'lucide-react'
 import { resendVerification } from '@/api/auth'
 import { ApiHealthBanner } from '@/components/api-health-banner'
+import { PanelNav } from '@/components/panel-nav'
 import { useAuth } from '@/features/auth/auth-context'
 import { WhatsappReconnect } from '@/features/business/whatsapp-reconnect'
-import { cn } from '@/lib/utils'
-import { paths } from '@/routes/paths'
-
-const navItems = [
-  {
-    to: paths.panel.conversations,
-    label: 'Conversaciones',
-    icon: MessagesSquare,
-    end: false,
-  },
-  {
-    to: paths.panel.catalog,
-    label: 'Servicios',
-    icon: Scissors,
-    end: false,
-  },
-  {
-    to: paths.panel.agenda,
-    label: 'Agenda',
-    icon: CalendarDays,
-    end: false,
-  },
-  {
-    to: paths.panel.business,
-    label: 'Negocio',
-    icon: Store,
-    end: false,
-  },
-] as const
 
 function initialsFromName(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -76,81 +40,27 @@ export function AppShell() {
   const displayName = user?.name ?? (status === 'loading' ? '…' : 'Usuario')
   const displayEmail = user?.email ?? ''
   const initials = user ? initialsFromName(user.name) : '…'
+  const navUser = {
+    displayName,
+    displayEmail,
+    initials,
+  }
 
   return (
     <div className="flex h-svh overflow-hidden bg-light-surface font-body text-light-on-surface antialiased">
-      <aside className="flex h-full w-60 shrink-0 flex-col border-r border-light-outline-variant bg-light-surface-container-low">
-        <div className="flex shrink-0 items-center gap-gutter-sm border-b border-light-outline-variant/70 px-gutter-md py-gutter-lg">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded bg-light-primary text-light-on-primary">
-            <MessagesSquare className="size-5" aria-hidden />
-          </div>
-          <span className="font-headline text-headline-sm text-light-on-surface">
-            WP Bot Panel
-          </span>
-        </div>
-
-        <nav
-          className="flex min-h-0 flex-1 flex-col gap-gutter-xs overflow-y-auto px-gutter-sm py-gutter-md"
-          aria-label="Principal"
-        >
-          {navItems.map((item) => {
-            const Icon = item.icon
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center gap-gutter-sm rounded px-gutter-md py-gutter-sm transition-colors duration-state-change ease-state-change',
-                    isActive
-                      ? 'bg-light-primary-container text-light-on-primary-container'
-                      : 'text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface',
-                  )
-                }
-              >
-                <Icon className="size-5 shrink-0" aria-hidden />
-                <span className="flex-1 font-label text-label-lg">
-                  {item.label}
-                </span>
-              </NavLink>
-            )
-          })}
-        </nav>
-
-        <div className="flex shrink-0 flex-col gap-gutter-sm border-t border-light-outline-variant/70 px-gutter-md py-gutter-md">
-          <div className="flex items-center gap-gutter-sm">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-light-secondary-container font-label text-label-md text-light-on-secondary-container">
-              {initials}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate font-title text-title-md text-light-on-surface">
-                {displayName}
-              </p>
-              {displayEmail ? (
-                <p className="truncate font-body text-body-sm text-light-on-surface-variant">
-                  {displayEmail}
-                </p>
-              ) : null}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={logout}
-            className="inline-flex items-center justify-center gap-gutter-sm rounded px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container hover:text-light-on-surface"
-          >
-            <LogOut className="size-4" aria-hidden />
-            Cerrar sesión
-          </button>
-        </div>
-      </aside>
+      <PanelNav
+        variant="sidebar"
+        user={navUser}
+        onLogout={logout}
+        className="hidden lg:flex"
+      />
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <ApiHealthBanner />
         {user && user.emailVerified === false ? (
           <div
             role="status"
-            className="flex shrink-0 flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant/60 bg-light-secondary-container/60 px-gutter-lg py-gutter-sm text-light-on-secondary-container"
+            className="flex shrink-0 flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant/60 bg-light-secondary-container/60 px-gutter-md py-gutter-sm text-light-on-secondary-container md:px-gutter-lg"
           >
             <div className="flex items-center gap-gutter-sm">
               <Mail className="size-4 shrink-0" aria-hidden />
@@ -180,7 +90,7 @@ export function AppShell() {
         {sessionExpiringSoon ? (
           <div
             role="status"
-            className="flex shrink-0 flex-wrap items-center justify-between gap-gutter-sm border-b border-warning/30 bg-warning-container px-gutter-lg py-gutter-sm text-on-warning-container"
+            className="flex shrink-0 flex-wrap items-center justify-between gap-gutter-sm border-b border-warning/30 bg-warning-container px-gutter-md py-gutter-sm text-on-warning-container md:px-gutter-lg"
           >
             <div className="flex items-center gap-gutter-sm">
               <AlertTriangle className="size-4 shrink-0" aria-hidden />
@@ -198,7 +108,43 @@ export function AppShell() {
             </button>
           </div>
         ) : null}
-        <Outlet />
+
+        <div className="flex shrink-0 items-center justify-between gap-gutter-sm border-b border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-1.5 md:hidden">
+          <div className="flex min-w-0 items-center gap-gutter-sm">
+            <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-light-surface-container-high font-label text-label-sm text-light-on-surface">
+              {initials}
+            </div>
+            <span className="truncate font-title text-title-md text-light-on-surface">
+              {displayName}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={logout}
+            aria-label="Cerrar sesión"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded text-light-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:text-light-on-surface"
+          >
+            <LogOut className="size-4" aria-hidden />
+          </button>
+        </div>
+
+        <PanelNav
+          variant="bar"
+          user={navUser}
+          onLogout={logout}
+          className="hidden md:flex lg:hidden"
+        />
+
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <Outlet />
+        </div>
+
+        <PanelNav
+          variant="tabs"
+          user={navUser}
+          onLogout={logout}
+          className="md:hidden"
+        />
       </div>
     </div>
   )

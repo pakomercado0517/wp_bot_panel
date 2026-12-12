@@ -38,7 +38,7 @@ const POLL_MS = 30_000
 const fieldClassName =
   'w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface outline-none transition-colors duration-state-change ease-state-change placeholder:text-light-on-surface-variant/60 focus:border-light-primary focus:ring-1 focus:ring-light-primary aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive'
 
-type AgendaView = 'upcoming' | 'day'
+type AgendaView = 'upcoming' | 'day' | 'recent'
 
 type AgendaColumn = {
   id: string
@@ -322,44 +322,43 @@ export function AgendaPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <header className="flex shrink-0 items-center justify-between gap-gutter-md border-b border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-md">
-        <div>
-          <h1 className="font-headline text-headline-sm text-light-on-surface">
-            Agenda
-          </h1>
-          <p className="font-body text-body-sm text-light-on-surface-variant">
-            Quien atiende y las citas que llegan por WhatsApp.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={refresh}
-          className="inline-flex items-center gap-gutter-sm rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container"
-        >
-          <RefreshCw className="size-[18px]" aria-hidden />
-          Actualizar
-        </button>
-      </header>
-
-      <main className="min-h-0 flex-1 overflow-y-auto px-gutter-lg py-gutter-lg">
-        <div className="mx-auto flex max-w-5xl flex-col gap-gutter-xl">
+      <main className="min-h-0 flex-1 overflow-y-auto bg-light-surface p-gutter-md md:p-gutter-lg lg:p-gutter-xl">
+        <div className="mx-auto flex max-w-3xl flex-col gap-gutter-lg lg:max-w-4xl lg:gap-gutter-xl">
+          <div className="flex items-start justify-between gap-gutter-sm md:border-b md:border-light-outline-variant md:pb-gutter-md">
+            <div className="flex min-w-0 flex-col gap-gutter-xs">
+              <h1 className="font-headline text-headline-sm text-light-on-surface md:text-headline-md">
+                Agenda
+              </h1>
+              <p className="font-body text-body-sm text-light-on-surface-variant md:text-body-md">
+                Quien atiende y las citas que llegan por WhatsApp.
+              </p>
+            </div>
+            <button
+              type="button"
+              aria-label="Actualizar agenda"
+              onClick={refresh}
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded border border-light-outline-variant text-light-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary md:size-9"
+            >
+              <RefreshCw className="size-[18px] md:size-5" aria-hidden />
+            </button>
+          </div>
           <section
             className="flex flex-col gap-gutter-md"
             aria-labelledby="staff-heading"
           >
-            <div className="flex items-center justify-between gap-gutter-md">
+            <div className="flex items-center justify-between gap-gutter-sm md:gap-gutter-md">
               <h2
                 id="staff-heading"
-                className="font-title text-title-lg text-light-on-surface"
+                className="font-headline text-title-lg text-light-on-surface md:text-headline-sm"
               >
                 Personal
               </h2>
               <button
                 type="button"
                 onClick={openCreate}
-                className="inline-flex items-center gap-gutter-sm rounded bg-light-primary px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-primary transition-opacity duration-state-change ease-state-change hover:opacity-90"
+                className="inline-flex items-center gap-1 rounded bg-light-primary px-gutter-sm py-1.5 font-label text-label-md text-light-on-primary transition-colors duration-state-change ease-state-change hover:bg-light-primary-container md:gap-gutter-xs md:px-gutter-md md:py-gutter-sm lg:text-label-lg"
               >
-                <Plus className="size-[18px]" aria-hidden />
+                <Plus className="size-4 md:size-[18px]" aria-hidden />
                 Agregar
               </button>
             </div>
@@ -439,59 +438,69 @@ export function AgendaPage() {
                 Aún no hay personal.
               </p>
             ) : (
-              <ul className="divide-y divide-light-outline-variant/50 rounded border border-light-outline-variant bg-light-surface-container-lowest">
+              <ul className="divide-y divide-light-outline-variant overflow-hidden rounded-md border border-light-outline-variant bg-light-surface-container-lowest">
                 {staff.map((person) => (
                   <li
                     key={person.id}
-                    className="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-md py-gutter-md"
+                    className="flex items-center justify-between gap-gutter-sm p-gutter-md md:gap-gutter-md lg:px-gutter-lg"
                   >
-                    <div className="min-w-0">
-                      <p className="font-title text-title-md text-light-on-surface">
-                        {person.name}
-                      </p>
-                      <p className="font-body text-body-sm text-light-on-surface-variant">
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <div className="flex flex-wrap items-center gap-gutter-xs">
+                        <span className="font-title text-title-md text-light-on-surface">
+                          {person.name}
+                        </span>
+                        <StaffActiveToggle
+                          person={person}
+                          pending={activeMutation.isPending}
+                          onToggle={() =>
+                            activeMutation.mutate({
+                              id: person.id,
+                              isActive: !person.isActive,
+                            })
+                          }
+                          className="md:hidden"
+                        />
+                      </div>
+                      <span className="font-body text-body-sm text-light-on-surface-variant">
                         {person.isActive
                           ? 'Visible en el bot'
                           : 'Oculto en el bot. Sus citas se conservan.'}
-                      </p>
+                      </span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-gutter-sm">
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={person.isActive}
-                        disabled={activeMutation.isPending}
-                        onClick={() =>
+                    <div className="flex shrink-0 items-center gap-gutter-xs lg:gap-gutter-sm">
+                      <StaffActiveToggle
+                        person={person}
+                        pending={activeMutation.isPending}
+                        onToggle={() =>
                           activeMutation.mutate({
                             id: person.id,
                             isActive: !person.isActive,
                           })
                         }
-                        className={cn(
-                          'inline-flex items-center rounded-sm px-gutter-sm py-gutter-xs font-label text-label-md transition-colors duration-state-change ease-state-change disabled:opacity-60',
-                          person.isActive
-                            ? 'bg-success-container text-on-success-container'
-                            : 'bg-light-surface-container text-light-on-surface-variant',
-                        )}
-                      >
-                        {person.isActive ? 'Activo' : 'Inactivo'}
-                      </button>
+                        className="hidden md:inline-flex"
+                      />
                       <button
                         type="button"
+                        aria-label={`Editar ${person.name}`}
                         onClick={() => openEdit(person)}
-                        className="inline-flex items-center gap-gutter-xs rounded border border-light-outline-variant px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container"
+                        className="inline-flex size-8 items-center justify-center gap-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low md:h-auto md:w-auto md:px-gutter-sm md:py-1.5"
                       >
                         <Pencil className="size-4" aria-hidden />
-                        Editar
+                        <span className="hidden font-label text-label-md md:inline">
+                          Editar
+                        </span>
                       </button>
                       <button
                         type="button"
+                        aria-label={`Borrar ${person.name}`}
                         disabled={deleteMutation.isPending}
                         onClick={() => handleDelete(person)}
-                        className="inline-flex items-center gap-gutter-xs rounded border border-light-error/40 px-gutter-sm py-gutter-xs font-label text-label-md text-light-error transition-colors duration-state-change ease-state-change hover:bg-light-error-container disabled:opacity-60"
+                        className="inline-flex size-8 items-center justify-center gap-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error transition-colors duration-state-change ease-state-change hover:bg-light-error-container/40 disabled:opacity-60 lg:h-auto lg:w-auto lg:px-gutter-sm lg:py-1.5"
                       >
                         <Trash2 className="size-4" aria-hidden />
-                        Borrar
+                        <span className="hidden font-label text-label-md lg:inline">
+                          Borrar
+                        </span>
                       </button>
                     </div>
                   </li>
@@ -502,32 +511,43 @@ export function AgendaPage() {
 
           <section
             className="flex flex-col gap-gutter-md"
-            aria-labelledby={view === 'upcoming' ? 'book-heading' : 'day-heading'}
+            aria-labelledby={view === 'day' ? 'day-heading' : 'book-heading'}
           >
-            <div
-              className="flex flex-wrap gap-gutter-xs"
-              role="tablist"
-              aria-label="Vista de citas"
-            >
-              <ViewTab
-                selected={view === 'upcoming'}
-                label="Próximas"
-                onClick={() => setView('upcoming')}
-              />
-              <ViewTab
-                selected={view === 'day'}
-                label="Día"
-                onClick={() => setView('day')}
-              />
+            <div className="flex flex-col gap-gutter-sm md:flex-row md:flex-wrap md:items-center md:justify-between">
+              <h2
+                id={view === 'day' ? 'day-heading' : 'book-heading'}
+                className="font-headline text-title-lg text-light-on-surface md:text-headline-sm"
+              >
+                {view === 'day'
+                  ? 'Citas del día'
+                  : view === 'recent'
+                    ? 'Citas recientes'
+                    : 'Próximas citas'}
+              </h2>
+              <div
+                className="grid grid-cols-3 rounded border border-light-outline-variant bg-light-surface-container p-1 md:inline-flex"
+                role="tablist"
+                aria-label="Vista de citas"
+              >
+                <ViewTab
+                  selected={view === 'upcoming'}
+                  label="Próximas"
+                  onClick={() => setView('upcoming')}
+                />
+                <ViewTab
+                  selected={view === 'day'}
+                  label="Día"
+                  onClick={() => setView('day')}
+                />
+                <ViewTab
+                  selected={view === 'recent'}
+                  label="Recientes"
+                  onClick={() => setView('recent')}
+                />
+              </div>
             </div>
 
-            {view === 'upcoming' ? (
-              <BookView
-                timeZone={timeZone}
-                timeZoneReady={businessQuery.isFetched}
-                staff={staff}
-              />
-            ) : (
+            {view === 'day' ? (
               <DayAppointments
                 date={date}
                 timeZone={timeZone}
@@ -545,6 +565,13 @@ export function AgendaPage() {
                 cancelling={cancelMutation.isPending}
                 onDateChange={setPickedDate}
                 onCancel={handleCancelAppointment}
+              />
+            ) : (
+              <BookView
+                timeZone={timeZone}
+                timeZoneReady={businessQuery.isFetched}
+                staff={staff}
+                rangeMode={view === 'recent' ? 'recent' : 'upcoming'}
               />
             )}
           </section>
@@ -570,13 +597,44 @@ function ViewTab({
       aria-selected={selected}
       onClick={onClick}
       className={cn(
-        'rounded px-gutter-md py-gutter-xs font-label text-label-lg transition-colors duration-state-change ease-state-change',
+        'rounded px-gutter-sm py-1 font-label text-label-md whitespace-nowrap transition-colors duration-state-change ease-state-change md:px-gutter-md',
         selected
           ? 'bg-light-primary text-light-on-primary'
-          : 'bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-container-high',
+          : 'text-light-on-surface-variant hover:text-light-on-surface',
       )}
     >
       {label}
+    </button>
+  )
+}
+
+function StaffActiveToggle({
+  person,
+  pending,
+  onToggle,
+  className,
+}: {
+  person: StaffMember
+  pending: boolean
+  onToggle: () => void
+  className?: string
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={person.isActive}
+      disabled={pending}
+      onClick={onToggle}
+      className={cn(
+        'inline-flex items-center rounded-full px-2 py-0.5 font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change disabled:opacity-60 md:px-gutter-sm',
+        person.isActive
+          ? 'bg-success-container text-on-success-container'
+          : 'bg-light-surface-container-high text-light-on-surface-variant',
+        className,
+      )}
+    >
+      {person.isActive ? 'Activo' : 'Inactivo'}
     </button>
   )
 }
@@ -606,23 +664,17 @@ function DayAppointments({
 }) {
   return (
     <div className="flex flex-col gap-gutter-md">
-            <div className="flex flex-wrap items-end justify-between gap-gutter-md">
-              <h2
-                id="day-heading"
-                className="font-title text-title-lg text-light-on-surface"
-              >
-                Citas del día
-              </h2>
-              <label className="flex flex-col gap-gutter-xs">
-                <span className="font-label text-label-md">Fecha</span>
-                <input
-                  type="date"
-                  value={date ?? ''}
-                  onChange={(event) => onDateChange(event.target.value)}
-                  className={fieldClassName}
-                />
-              </label>
-            </div>
+            <label className="flex w-full flex-col gap-gutter-xs sm:w-56">
+              <span className="font-label text-label-sm text-light-on-surface md:text-label-md">
+                Fecha
+              </span>
+              <input
+                type="date"
+                value={date ?? ''}
+                onChange={(event) => onDateChange(event.target.value)}
+                className={fieldClassName}
+              />
+            </label>
 
             {cancelError ? (
               <p
@@ -678,44 +730,57 @@ function DayAppointments({
                           return (
                             <li
                               key={item.id}
-                              className="rounded border border-light-outline-variant/70 px-gutter-sm py-gutter-sm"
+                              className={cn(
+                                'flex flex-col gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm',
+                                cancelled && 'bg-light-surface-container',
+                              )}
                             >
-                              <p
+                              <div className="flex items-center justify-between gap-gutter-sm">
+                                <p
+                                  className={cn(
+                                    'font-mono text-mono-sm text-light-on-surface tabular-nums',
+                                    cancelled && 'text-light-outline line-through',
+                                  )}
+                                >
+                                  {formatClock(item.startsAt, timeZone)}
+                                  {' – '}
+                                  {formatClock(item.endsAt, timeZone)}
+                                </p>
+                                <span
+                                  className={cn(
+                                    'inline-flex rounded-full px-2 py-0.5 font-label text-label-sm whitespace-nowrap',
+                                    item.status === 'CONFIRMED'
+                                      ? 'bg-success-container text-on-success-container'
+                                      : item.status === 'PENDING'
+                                        ? 'bg-warning-container text-on-warning-container'
+                                        : 'bg-light-surface-container-high text-light-on-surface-variant',
+                                  )}
+                                >
+                                  {appointmentStatusLabel(item.status)}
+                                </span>
+                              </div>
+                              <div
                                 className={cn(
-                                  'font-label text-label-md text-light-on-surface',
+                                  'flex flex-col gap-0.5',
                                   cancelled && 'text-light-outline line-through',
                                 )}
                               >
-                                {formatClock(item.startsAt, timeZone)}
-                                {' – '}
-                                {formatClock(item.endsAt, timeZone)}
-                              </p>
-                              <p
-                                className={cn(
-                                  'font-body text-body-sm text-light-on-surface',
-                                  cancelled && 'text-light-outline line-through',
-                                )}
-                              >
-                                {item.service.name}
-                              </p>
-                              <p
-                                className={cn(
-                                  'font-body text-body-sm text-light-on-surface-variant',
-                                  cancelled && 'line-through',
-                                )}
-                              >
-                                {item.customer.name ?? 'Sin nombre'} ·{' '}
-                                {item.customer.phoneNumber}
-                              </p>
-                              <p className="font-label text-label-sm text-light-outline">
-                                {appointmentStatusLabel(item.status)}
-                              </p>
+                                <p className="font-title text-title-md text-light-on-surface">
+                                  {item.customer.name ?? 'Sin nombre'}
+                                </p>
+                                <p className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                                  {item.customer.phoneNumber}
+                                </p>
+                                <p className="font-body text-body-sm text-light-on-surface-variant">
+                                  {item.service.name}
+                                </p>
+                              </div>
                               {cancelled ? null : (
                                 <button
                                   type="button"
                                   disabled={cancelling}
                                   onClick={() => onCancel(item)}
-                                  className="mt-gutter-xs inline-flex items-center rounded border border-light-error/40 px-gutter-sm py-gutter-xs font-label text-label-md text-light-error transition-colors duration-state-change ease-state-change hover:bg-light-error-container disabled:opacity-60"
+                                  className="w-full rounded border border-light-outline-variant py-1.5 font-label text-label-md text-light-error transition-colors duration-state-change ease-state-change hover:bg-light-error-container/40 disabled:opacity-60"
                                 >
                                   Cancelar cita
                                 </button>
