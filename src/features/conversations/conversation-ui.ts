@@ -13,6 +13,7 @@ export type ConversationFilter = 'all' | 'bot' | 'human'
 const FLOW_STEP_LABELS: Record<ConversationListItem['flowStep'], string> = {
   MENU: 'Menú',
   CATALOG: 'Catálogo',
+  CATALOG_DETAIL: 'Detalle del servicio',
   BOOK_SERVICE: 'Elegir servicio',
   BOOK_DATE: 'Elegir fecha',
   BOOK_SLOT: 'Elegir horario',

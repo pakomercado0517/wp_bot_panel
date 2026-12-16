@@ -28,6 +28,7 @@ export type HandoffStatus = 'BOT_HANDLING' | 'HUMAN_HANDLING' | 'RESOLVED'
 export type FlowStep =
   | 'MENU'
   | 'CATALOG'
+  | 'CATALOG_DETAIL'
   | 'BOOK_SERVICE'
   | 'BOOK_DATE'
   | 'BOOK_SLOT'
@@ -107,6 +108,7 @@ export type BusinessSettings = {
   evolutionInstanceName: string
   isBotActive: boolean
   welcomeMessage: string | null
+  bookingConfirmationNote: string | null
   address: string | null
   mapsUrl: string | null
   paymentMethods: string | null
@@ -118,6 +120,7 @@ export type BusinessSettings = {
 export type UpdateBusinessBody = {
   timezone?: string
   welcomeMessage?: string
+  bookingConfirmationNote?: string
   address?: string | null
   mapsUrl?: string | null
   paymentMethods?: string

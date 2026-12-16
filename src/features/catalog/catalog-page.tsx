@@ -369,6 +369,10 @@ export function CatalogPage() {
 
                 <label className="flex flex-col gap-gutter-xs sm:col-span-2">
                   <span className="font-label text-label-md">Descripción</span>
+                  <span className="font-body text-body-sm text-light-on-surface-variant">
+                    Se muestra al elegir el número del servicio. No aparece en
+                    la lista.
+                  </span>
                   <textarea
                     rows={2}
                     className={fieldClassName}

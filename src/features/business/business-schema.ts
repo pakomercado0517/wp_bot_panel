@@ -95,7 +95,15 @@ export const businessHourFormSchema = z
 
 export const businessFormSchema = z.object({
   timezone: z.string().trim().min(1, 'La zona horaria es obligatoria'),
-  welcomeMessage: z.string(),
+  welcomeMessage: z
+    .string()
+    .trim()
+    .min(1, 'El saludo no puede estar vacío')
+    .max(240, 'El saludo puede tener hasta 240 caracteres'),
+  bookingConfirmationNote: z
+    .string()
+    .trim()
+    .max(160, 'La nota puede tener hasta 160 caracteres'),
   address: z.string(),
   mapsUrl: optionalUrlSchema,
   paymentMethods: z.string(),

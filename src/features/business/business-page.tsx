@@ -45,6 +45,7 @@ function toFormValues(data: BusinessSettings): BusinessFormValues {
   return {
     timezone: data.timezone,
     welcomeMessage: data.welcomeMessage ?? '',
+    bookingConfirmationNote: data.bookingConfirmationNote ?? '',
     address: data.address ?? '',
     mapsUrl: data.mapsUrl ?? '',
     paymentMethods: data.paymentMethods ?? '',
@@ -80,6 +81,7 @@ function toUpdateBody(
 
   const textFields = [
     'welcomeMessage',
+    'bookingConfirmationNote',
     'address',
     'mapsUrl',
     'paymentMethods',
@@ -133,6 +135,7 @@ export function BusinessPage() {
     defaultValues: {
       timezone: '',
       welcomeMessage: '',
+      bookingConfirmationNote: '',
       address: '',
       mapsUrl: '',
       paymentMethods: '',
@@ -168,6 +171,7 @@ export function BusinessPage() {
           if (
             field === 'timezone' ||
             field === 'welcomeMessage' ||
+            field === 'bookingConfirmationNote' ||
             field === 'address' ||
             field === 'mapsUrl' ||
             field === 'paymentMethods' ||
@@ -285,8 +289,13 @@ export function BusinessPage() {
               <span className="font-label text-label-md text-light-on-surface">
                 Mensaje de bienvenida
               </span>
+              <span className="font-body text-body-sm text-light-on-surface-variant">
+                Solo el saludo. El bot añade las opciones y avisa que, por ahora,
+                solo entiende números.
+              </span>
               <textarea
                 rows={3}
+                maxLength={240}
                 className={fieldClassName}
                 aria-invalid={Boolean(errors.welcomeMessage)}
                 {...register('welcomeMessage')}
@@ -300,7 +309,32 @@ export function BusinessPage() {
 
             <label className="flex flex-col gap-gutter-xs">
               <span className="font-label text-label-md text-light-on-surface">
+                Nota al confirmar la cita
+              </span>
+              <span className="font-body text-body-sm text-light-on-surface-variant">
+                Texto breve después de los datos de la cita. Déjalo vacío si no
+                quieres agregar nada.
+              </span>
+              <textarea
+                rows={2}
+                maxLength={160}
+                className={fieldClassName}
+                aria-invalid={Boolean(errors.bookingConfirmationNote)}
+                {...register('bookingConfirmationNote')}
+              />
+              {errors.bookingConfirmationNote ? (
+                <span className="font-body text-body-sm text-light-error">
+                  {errors.bookingConfirmationNote.message}
+                </span>
+              ) : null}
+            </label>
+
+            <label className="flex flex-col gap-gutter-xs">
+              <span className="font-label text-label-md text-light-on-surface">
                 Dirección
+              </span>
+              <span className="font-body text-body-sm text-light-on-surface-variant">
+                La línea que ve el cliente en WhatsApp.
               </span>
               <input
                 className={fieldClassName}
