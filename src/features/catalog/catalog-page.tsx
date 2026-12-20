@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Check, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react'
 import { ApiRequestError } from '@/api/client'
+import { getBusiness } from '@/api/business'
 import {
   createCatalogItem,
   deleteCatalogItem,
@@ -13,6 +14,8 @@ import {
 import { queryKeys } from '@/api/query-keys'
 import type { CatalogItem, CreateCatalogItemBody } from '@/api/types'
 import { getValidationFieldErrors } from '@/api/types'
+import { BotOffTemplateNotice } from '@/components/bot-off-template-notice'
+import { CatalogCsvImport } from '@/features/catalog/catalog-csv-import'
 import {
   catalogFormDefaults,
   catalogFormSchema,
@@ -118,6 +121,11 @@ export function CatalogPage() {
   const catalogQuery = useQuery({
     queryKey: queryKeys.catalog.list(),
     queryFn: listCatalog,
+  })
+
+  const businessQuery = useQuery({
+    queryKey: queryKeys.business.detail(),
+    queryFn: getBusiness,
   })
 
   const {
@@ -273,6 +281,12 @@ export function CatalogPage() {
               </span>
             </button>
           </div>
+
+          {businessQuery.data?.isBotActive === false ? (
+            <BotOffTemplateNotice />
+          ) : null}
+
+          <CatalogCsvImport items={items} />
 
           <div
             className="flex items-center gap-gutter-xs overflow-x-auto"
