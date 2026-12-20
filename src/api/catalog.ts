@@ -2,6 +2,7 @@ import { api } from '@/api/client'
 import type {
   CatalogItem,
   CreateCatalogItemBody,
+  ImportCatalogBody,
   UpdateCatalogItemBody,
 } from '@/api/types'
 
@@ -17,6 +18,15 @@ export function createCatalogItem(
   body: CreateCatalogItemBody,
 ): Promise<CatalogItem> {
   return api<CatalogItem>('/api/catalog', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+}
+
+export function importCatalog(
+  body: ImportCatalogBody,
+): Promise<CatalogItem[]> {
+  return api<CatalogItem[]>('/api/catalog/import', {
     method: 'POST',
     body: JSON.stringify(body),
   })

@@ -11,7 +11,9 @@ import type {
   UpdateBusinessBody,
 } from '@/api/types'
 import { getValidationFieldErrors } from '@/api/types'
+import { BotOffTemplateNotice } from '@/components/bot-off-template-notice'
 import { ClosuresSection } from '@/features/business/closures-section'
+import { HoursCsvImport } from '@/features/business/hours-csv-import'
 import {
   businessFormSchema,
   defaultHoursForm,
@@ -229,6 +231,7 @@ export function BusinessPage() {
 
       <main className="min-h-0 flex-1 overflow-y-auto px-gutter-lg py-gutter-lg">
         <div className="mx-auto flex max-w-3xl flex-col gap-gutter-lg">
+        {business.isBotActive === false ? <BotOffTemplateNotice /> : null}
         <form
           onSubmit={(event) => {
             void handleSubmit(onSubmit)(event)
@@ -420,6 +423,13 @@ export function BusinessPage() {
                 </span>
               ) : null}
             </label>
+
+            <HoursCsvImport
+              formIsDirty={isDirty}
+              onImported={(data) => {
+                reset(toFormValues(data))
+              }}
+            />
 
             <ul className="flex flex-col gap-gutter-sm">
               {fields.map((field, index) => {

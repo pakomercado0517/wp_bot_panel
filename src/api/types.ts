@@ -183,6 +183,10 @@ export type UpdateCatalogItemBody = {
   sortOrder?: number
 }
 
+export type ImportCatalogBody = {
+  items: CreateCatalogItemBody[]
+}
+
 export type StaffMember = {
   id: string
   name: string
