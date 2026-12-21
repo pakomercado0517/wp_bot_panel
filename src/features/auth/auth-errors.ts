@@ -15,6 +15,8 @@ export function getAuthSubmitError(error: unknown): string {
       return 'La clave no coincide. Escríbela de nuevo.'
     case 'EMAIL_TAKEN':
       return 'Ese email ya está registrado.'
+    case 'EMAIL_UNCHANGED':
+      return 'Ese correo ya es el de tu cuenta.'
     case 'EVOLUTION_INSTANCE_TAKEN':
       return 'Ese nombre de instancia de WhatsApp ya está en uso.'
     case 'RATE_LIMITED':

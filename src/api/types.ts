@@ -7,6 +7,7 @@ export type AuthUser = {
   name: string
   role: UserRole
   emailVerified?: boolean
+  pendingEmail?: string | null
 }
 
 export type AuthResponse = {

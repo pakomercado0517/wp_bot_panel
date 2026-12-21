@@ -12,6 +12,7 @@ import type {
 } from '@/api/types'
 import { getValidationFieldErrors } from '@/api/types'
 import { BotOffTemplateNotice } from '@/components/bot-off-template-notice'
+import { EmailChangeSection } from '@/features/business/email-change-section'
 import { ClosuresSection } from '@/features/business/closures-section'
 import { HoursCsvImport } from '@/features/business/hours-csv-import'
 import {
@@ -232,6 +233,7 @@ export function BusinessPage() {
       <main className="min-h-0 flex-1 overflow-y-auto px-gutter-lg py-gutter-lg">
         <div className="mx-auto flex max-w-3xl flex-col gap-gutter-lg">
         {business.isBotActive === false ? <BotOffTemplateNotice /> : null}
+        <EmailChangeSection />
         <form
           onSubmit={(event) => {
             void handleSubmit(onSubmit)(event)

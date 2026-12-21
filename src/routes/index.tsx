@@ -4,6 +4,7 @@ import { ForgotPasswordPage } from '@/features/auth/forgot-password-page'
 import { LoginPage } from '@/features/auth/login-page'
 import { AltaPage } from '@/features/operator/alta-page'
 import { ResetPasswordPage } from '@/features/auth/reset-password-page'
+import { ConfirmEmailPage } from '@/features/auth/confirm-email-page'
 import { VerifyEmailPage } from '@/features/auth/verify-email-page'
 import { AgendaPage } from '@/features/agenda/agenda-page'
 import { BusinessPage } from '@/features/business/business-page'
@@ -64,6 +65,10 @@ export const router = createBrowserRouter([
       {
         path: paths.verifyEmail,
         element: <VerifyEmailPage />,
+      },
+      {
+        path: paths.confirmEmail,
+        element: <ConfirmEmailPage />,
       },
       {
         path: paths.panel.root,

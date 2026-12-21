@@ -92,6 +92,24 @@ export function resetPassword(
   })
 }
 
+export function requestEmailChange(payload: {
+  email: string
+  password: string
+}): Promise<MessageResponse> {
+  return api<MessageResponse>('/api/users/email', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function confirmEmailChange(token: string): Promise<MessageResponse> {
+  return api<MessageResponse>('/api/auth/confirm-email-change', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+    auth: false,
+  })
+}
+
 export function getMe(token?: string): Promise<AuthUser> {
   return api<AuthUser>('/api/users/me', {
     method: 'GET',
