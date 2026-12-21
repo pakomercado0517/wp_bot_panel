@@ -233,7 +233,6 @@ export function BusinessPage() {
       <main className="min-h-0 flex-1 overflow-y-auto px-gutter-lg py-gutter-lg">
         <div className="mx-auto flex max-w-3xl flex-col gap-gutter-lg">
         {business.isBotActive === false ? <BotOffTemplateNotice /> : null}
-        <EmailChangeSection />
         <form
           onSubmit={(event) => {
             void handleSubmit(onSubmit)(event)
@@ -585,6 +584,7 @@ export function BusinessPage() {
           </div>
         </form>
         <ClosuresSection timezone={business.timezone} />
+        <EmailChangeSection />
         </div>
       </main>
     </div>

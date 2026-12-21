@@ -25,6 +25,7 @@ type EmailChangeValues = z.infer<typeof emailChangeSchema>
 export function EmailChangeSection() {
   const { user, refreshUser } = useAuth()
   const passwordVisibility = usePasswordVisibility()
+  const [isChanging, setIsChanging] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [cooldownUntil, setCooldownUntil] = useState<number | null>(null)
@@ -41,6 +42,12 @@ export function EmailChangeSection() {
 
   const pendingEmail = user?.pendingEmail ?? null
 
+  function closeForm() {
+    setIsChanging(false)
+    setFormError(null)
+    reset()
+  }
+
   async function onSubmit(values: EmailChangeValues) {
     if (cooldownUntil !== null && Date.now() < cooldownUntil) {
       return
@@ -52,6 +59,7 @@ export function EmailChangeSection() {
       await refreshUser()
       setNotice(`Te enviamos un enlace de confirmación a ${values.email.trim()}.`)
       reset()
+      setIsChanging(false)
     } catch (error) {
       if (isRateLimited(error)) {
         setCooldownUntil(Date.now() + getRateLimitCooldownMs())
@@ -64,103 +72,140 @@ export function EmailChangeSection() {
     <section className="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
       <div className="flex flex-col gap-gutter-xs">
         <h2 className="font-title text-title-lg text-light-on-surface">
-          Correo de acceso
+          Cuenta de acceso
         </h2>
         <p className="font-body text-body-sm text-light-on-surface-variant">
-          El inicio de sesión sigue en{' '}
-          <span className="text-light-on-surface">{user?.email ?? '…'}</span>{' '}
-          hasta que confirmes el enlace.
+          Este correo solo sirve para entrar al panel. Los clientes no lo ven
+          en WhatsApp.
         </p>
       </div>
+
+      <dl className="font-body text-body-sm text-light-on-surface-variant">
+        <dt className="font-label text-label-sm">Correo actual</dt>
+        <dd className="text-light-on-surface">{user?.email ?? '…'}</dd>
+      </dl>
 
       {pendingEmail ? (
         <p
           className="rounded border border-light-outline-variant bg-light-surface-container px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface"
           role="status"
         >
-          Hay un cambio pendiente hacia {pendingEmail}. Revisa esa bandeja para
-          confirmarlo.
+          Hay un cambio pendiente hacia {pendingEmail}. El inicio de sesión
+          sigue en {user?.email ?? 'el correo actual'} hasta que confirmes el
+          enlace de esa bandeja.
         </p>
       ) : null}
 
-      <form
-        onSubmit={(event) => {
-          void handleSubmit(onSubmit)(event)
-        }}
-        className="flex flex-col gap-gutter-md"
-      >
-        <label className="flex flex-col gap-gutter-xs">
-          <span className="font-label text-label-md text-light-on-surface">
-            Correo nuevo
-          </span>
-          <input
-            type="email"
-            autoComplete="email"
-            className={fieldClassName}
-            aria-invalid={Boolean(errors.email)}
-            {...register('email')}
-          />
-          {errors.email ? (
-            <span className="font-body text-body-sm text-light-error">
-              {errors.email.message}
-            </span>
-          ) : null}
-        </label>
+      {notice ? (
+        <p
+          className="rounded border border-success/30 bg-success-container px-gutter-md py-gutter-sm font-body text-body-sm text-on-success-container"
+          role="status"
+        >
+          {notice}
+        </p>
+      ) : null}
 
-        <label className="flex flex-col gap-gutter-xs">
-          <span className="font-label text-label-md text-light-on-surface">
-            Contraseña actual
-          </span>
-          <input
-            type={passwordVisibility.inputType}
-            autoComplete="current-password"
-            className={fieldClassName}
-            aria-invalid={Boolean(errors.password)}
-            {...register('password')}
-          />
-          <button
-            type="button"
-            onClick={passwordVisibility.toggle}
-            className="self-start font-label text-label-md text-light-primary hover:underline"
-          >
-            {passwordVisibility.visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-          </button>
-          {errors.password ? (
-            <span className="font-body text-body-sm text-light-error">
-              {errors.password.message}
-            </span>
-          ) : null}
-        </label>
-
-        {notice ? (
-          <p
-            className="rounded border border-success/30 bg-success-container px-gutter-md py-gutter-sm font-body text-body-sm text-on-success-container"
-            role="status"
-          >
-            {notice}
+      {isChanging ? (
+        <form
+          onSubmit={(event) => {
+            void handleSubmit(onSubmit)(event)
+          }}
+          className="flex flex-col gap-gutter-md"
+        >
+          <p className="font-body text-body-sm text-light-on-surface-variant">
+            Escribe el correo nuevo y tu contraseña actual. Te enviaremos un
+            enlace para confirmarlo.
           </p>
-        ) : null}
-        {formError ? (
-          <p
-            className="rounded bg-destructive/10 px-gutter-md py-gutter-sm font-body text-body-sm text-destructive"
-            role="alert"
-          >
-            {formError}
-          </p>
-        ) : null}
 
+          <label className="flex flex-col gap-gutter-xs">
+            <span className="font-label text-label-md text-light-on-surface">
+              Correo nuevo de acceso
+            </span>
+            <input
+              type="email"
+              autoComplete="email"
+              className={fieldClassName}
+              aria-invalid={Boolean(errors.email)}
+              {...register('email')}
+            />
+            {errors.email ? (
+              <span className="font-body text-body-sm text-light-error">
+                {errors.email.message}
+              </span>
+            ) : null}
+          </label>
+
+          <label className="flex flex-col gap-gutter-xs">
+            <span className="font-label text-label-md text-light-on-surface">
+              Contraseña actual
+            </span>
+            <input
+              type={passwordVisibility.inputType}
+              autoComplete="current-password"
+              className={fieldClassName}
+              aria-invalid={Boolean(errors.password)}
+              {...register('password')}
+            />
+            <button
+              type="button"
+              onClick={passwordVisibility.toggle}
+              className="self-start font-label text-label-md text-light-primary hover:underline"
+            >
+              {passwordVisibility.visible
+                ? 'Ocultar contraseña'
+                : 'Mostrar contraseña'}
+            </button>
+            {errors.password ? (
+              <span className="font-body text-body-sm text-light-error">
+                {errors.password.message}
+              </span>
+            ) : null}
+          </label>
+
+          {formError ? (
+            <p
+              className="rounded bg-destructive/10 px-gutter-md py-gutter-sm font-body text-body-sm text-destructive"
+              role="alert"
+            >
+              {formError}
+            </p>
+          ) : null}
+
+          <div className="flex flex-wrap items-center gap-gutter-md">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className={cn(
+                'inline-flex items-center rounded bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-primary transition-opacity duration-state-change ease-state-change hover:opacity-90 disabled:opacity-60',
+              )}
+            >
+              {isSubmitting ? 'Enviando…' : 'Enviar enlace'}
+            </button>
+            <button
+              type="button"
+              onClick={closeForm}
+              disabled={isSubmitting}
+              className="inline-flex items-center rounded border border-light-outline-variant px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container disabled:opacity-60"
+            >
+              Cancelar
+            </button>
+          </div>
+        </form>
+      ) : (
         <div>
           <button
-            type="submit"
-            disabled={isSubmitting}
-            className={cn(
-              'inline-flex items-center rounded bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-primary transition-opacity duration-state-change ease-state-change hover:opacity-90 disabled:opacity-60',
-            )}
+            type="button"
+            onClick={() => {
+              setNotice(null)
+              setFormError(null)
+              setIsChanging(true)
+            }}
+            className="inline-flex items-center rounded border border-light-outline-variant px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container"
           >
-            {isSubmitting ? 'Enviando…' : 'Enviar enlace'}
+            Cambiar correo de acceso
           </button>
         </div>
-      </form>
+      )}
     </section>
   )
 }
