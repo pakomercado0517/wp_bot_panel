@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { MessagesSquare } from 'lucide-react'
+import { BrandLogo } from '@/components/brand-logo'
 import { useAuth } from '@/features/auth/auth-context'
 import { PANEL_HOME, paths } from '@/routes/paths'
 
@@ -9,9 +9,7 @@ export function NotFoundPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-light-surface px-page-margin py-gutter-xl font-body text-light-on-surface antialiased">
       <div className="flex w-full max-w-md flex-col items-center gap-gutter-lg rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl text-center">
-        <span className="flex size-11 items-center justify-center rounded bg-light-primary-container text-light-on-primary-container">
-          <MessagesSquare className="size-5" aria-hidden />
-        </span>
+        <BrandLogo variant="mark" markClassName="size-11" />
         <div className="flex flex-col gap-gutter-xs">
           <p className="font-mono text-mono-sm text-light-outline">404</p>
           <h1 className="font-headline text-headline-md text-light-on-surface">

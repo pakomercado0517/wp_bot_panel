@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Eye, EyeOff, MessagesSquare } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
 import { register as registerAccount } from '@/api/auth'
 import { ApiRequestError } from '@/api/client'
 import { ApiHealthBanner } from '@/components/api-health-banner'
+import { BrandLogo } from '@/components/brand-logo'
 import {
   getAuthFieldErrors,
   getAuthSubmitError,
@@ -160,8 +161,7 @@ export function AltaPage() {
           to={paths.home}
           className="inline-flex items-center gap-gutter-sm self-start text-light-primary transition-opacity duration-state-change ease-state-change hover:opacity-80"
         >
-          <MessagesSquare className="size-6" aria-hidden />
-          <span className="font-headline text-title-lg">WP Bot Panel</span>
+          <BrandLogo />
         </Link>
 
         <section className="rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest p-gutter-xl shadow-[0_1px_2px_color-mix(in_oklab,var(--color-light-on-surface)_6%,transparent)]">
