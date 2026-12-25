@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Eye, EyeOff, MessagesSquare } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 import { login } from '@/api/auth'
 import { ApiHealthBanner } from '@/components/api-health-banner'
+import { BrandLogo } from '@/components/brand-logo'
 import { useAuth } from '@/features/auth/auth-context'
 import {
   getAuthFieldErrors,
@@ -115,12 +116,7 @@ export function LoginPage() {
           to={paths.home}
           className="flex items-center justify-center gap-gutter-sm transition-opacity duration-state-change ease-state-change hover:opacity-80"
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded bg-light-primary text-light-on-primary">
-            <MessagesSquare className="size-5" aria-hidden />
-          </span>
-          <span className="font-headline text-headline-sm text-light-on-surface">
-            WP Bot Panel
-          </span>
+          <BrandLogo />
         </Link>
 
         <section

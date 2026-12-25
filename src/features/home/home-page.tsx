@@ -7,6 +7,7 @@ import {
   Scissors,
   User,
 } from 'lucide-react'
+import { BrandLogo } from '@/components/brand-logo'
 import { paths } from '@/routes/paths'
 
 const capabilities = [
@@ -39,9 +40,9 @@ export function HomePage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-gutter-md px-page-margin py-gutter-md">
           <Link
             to="/"
-            className="font-headline text-title-lg text-light-primary transition-opacity duration-state-change ease-state-change hover:opacity-80"
+            className="transition-opacity duration-state-change ease-state-change hover:opacity-80"
           >
-            WP Bot Panel
+            <BrandLogo />
           </Link>
           <nav className="flex items-center gap-gutter-sm sm:gap-gutter-md">
             <Link
@@ -62,9 +63,7 @@ export function HomePage() {
           />
           <div className="relative mx-auto grid max-w-6xl gap-gutter-xl px-page-margin py-section lg:grid-cols-2 lg:items-center">
             <div className="animate-home-fade-up flex flex-col gap-gutter-lg">
-              <p className="font-headline text-headline-sm text-light-primary sm:text-headline-md">
-                WP Bot Panel
-              </p>
+              <BrandLogo variant="full" fullClassName="h-10 sm:h-12" />
               <h1 className="font-headline text-headline-md text-light-on-surface sm:text-headline-lg">
                 Conversaciones de WhatsApp bajo tu control
               </h1>
@@ -131,9 +130,7 @@ export function HomePage() {
 
       <footer className="border-t border-light-outline-variant/60 bg-light-surface-container-low">
         <div className="mx-auto flex max-w-6xl flex-col gap-gutter-md px-page-margin py-gutter-xl sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-headline text-title-md text-light-primary">
-            WP Bot Panel
-          </p>
+          <BrandLogo variant="full" fullClassName="h-8" />
           <nav className="flex flex-wrap gap-gutter-md">
             <a
               href="#capacidades"

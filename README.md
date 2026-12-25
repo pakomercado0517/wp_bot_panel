@@ -1,4 +1,4 @@
-# WP Bot Panel
+# TresAssist
 
 Panel web para dueños de negocio que operan un bot de WhatsApp: conversaciones con handoff humano, catálogo de servicios, agenda y configuración del negocio.
 
@@ -18,7 +18,7 @@ Gestor de paquetes: **pnpm**.
 
 ## Requisitos
 
-1. Backend de WP Bot en marcha (API REST bajo `/api`).
+1. Backend de TresAssist en marcha (API REST bajo `/api`).
 2. `VITE_API_URL` apuntando a esa API (ver `.env.example`).
 3. En el backend, alinear `PANEL_ORIGIN` con el origin del panel (p. ej. `http://localhost:5173`).
 

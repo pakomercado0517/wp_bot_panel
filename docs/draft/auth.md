@@ -1,6 +1,6 @@
 # Autenticación del panel (frontend)
 
-Guía para integrar login/registro y rutas protegidas contra el backend de wp_bot.
+Guía para integrar login/registro y rutas protegidas contra el backend de TresAssist.
 
 **Estado actual:** solo access token JWT (15 minutos). **No hay** refresh token, logout en servidor ni cookies de sesión.
 

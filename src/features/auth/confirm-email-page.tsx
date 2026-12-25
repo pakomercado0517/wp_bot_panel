@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { MessagesSquare } from 'lucide-react'
 import { confirmEmailChange } from '@/api/auth'
+import { BrandLogo } from '@/components/brand-logo'
 import { useAuth } from '@/features/auth/auth-context'
 import { getAuthSubmitError } from '@/features/auth/auth-errors'
 import { PANEL_HOME, paths } from '@/routes/paths'
@@ -52,12 +52,7 @@ export function ConfirmEmailPage() {
           to={paths.home}
           className="flex items-center justify-center gap-gutter-sm transition-opacity duration-state-change ease-state-change hover:opacity-80"
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded bg-light-primary text-light-on-primary">
-            <MessagesSquare className="size-5" aria-hidden />
-          </span>
-          <span className="font-headline text-headline-sm text-light-on-surface">
-            WP Bot Panel
-          </span>
+          <BrandLogo />
         </Link>
 
         <section

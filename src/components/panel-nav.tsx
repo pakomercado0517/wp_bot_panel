@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { listConversations } from '@/api/conversations'
 import { queryKeys } from '@/api/query-keys'
+import { BrandLogo } from '@/components/brand-logo'
 import { cn } from '@/lib/utils'
 import { paths } from '@/routes/paths'
 
@@ -135,12 +136,7 @@ export function PanelNav({ variant, user, onLogout, className }: PanelNavProps) 
         )}
       >
         <div className="flex shrink-0 items-center gap-gutter-sm border-b border-light-outline-variant/70 px-gutter-md py-gutter-lg">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded bg-light-primary text-light-on-primary">
-            <MessagesSquare className="size-5" aria-hidden />
-          </div>
-          <span className="font-headline text-headline-sm text-light-on-surface">
-            WP Bot Panel
-          </span>
+          <BrandLogo variant="full" fullClassName="h-8" />
         </div>
 
         <nav

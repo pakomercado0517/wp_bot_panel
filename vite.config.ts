@@ -16,10 +16,17 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: [
+        'favicon.svg',
+        'apple-touch-icon.png',
+        'tresassist-mark.png',
+        'pwa-192x192.png',
+        'pwa-512x512.png',
+        'pwa-512x512-maskable.png',
+      ],
       manifest: {
-        name: 'WP Bot Panel',
-        short_name: 'WP Bot',
+        name: 'TresAssist',
+        short_name: 'TresAssist',
         description: 'Conversaciones de WhatsApp bajo tu control',
         lang: 'es-MX',
         start_url: '/',
