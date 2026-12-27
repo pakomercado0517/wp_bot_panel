@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff } from 'lucide-react'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { register as registerAccount } from '@/api/auth'
-import { ApiRequestError } from '@/api/client'
 import { ApiHealthBanner } from '@/components/api-health-banner'
 import { BrandLogo } from '@/components/brand-logo'
+import { useAuth } from '@/features/auth/use-auth'
 import {
   getAuthFieldErrors,
   getAuthSubmitError,
@@ -20,8 +20,7 @@ import {
   type RegisterFormValues,
 } from '@/features/auth/register-schema'
 import { usePasswordVisibility } from '@/features/auth/use-password-visibility'
-import { WhatsappQr } from '@/features/operator/whatsapp-qr'
-import { paths } from '@/routes/paths'
+import { PANEL_HOME, paths } from '@/routes/paths'
 
 const fieldClassName =
   'w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-md font-body text-body-md text-light-on-surface outline-none transition-colors duration-state-change ease-state-change placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20'
@@ -30,28 +29,20 @@ const labelClassName = 'font-label text-label-md text-light-on-surface'
 
 const errorClassName = 'font-body text-body-sm text-destructive'
 
-type CreatedBusiness = {
-  businessId: string
-  ownerName: string
-  businessName: string
-  email: string
-}
-
 export function AltaPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const inviteToken = searchParams.get('invite')?.trim() ?? ''
+  const { establishSession } = useAuth()
   const passwordVisibility = usePasswordVisibility()
-  const [operatorKey, setOperatorKey] = useState<string | null>(null)
-  const [keyDraft, setKeyDraft] = useState('')
-  const [keyError, setKeyError] = useState<string | null>(null)
+  const confirmPasswordVisibility = usePasswordVisibility()
   const [submitError, setSubmitError] = useState<string | null>(null)
-  const [created, setCreated] = useState<CreatedBusiness | null>(null)
   const [isCoolingDown, setIsCoolingDown] = useState(false)
 
   const {
     register,
     handleSubmit,
     setError,
-    reset,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
@@ -70,70 +61,25 @@ export function AltaPage() {
     return () => window.clearTimeout(timer)
   }, [isCoolingDown])
 
-  const rejectOperatorKey = useCallback(() => {
-    setOperatorKey(null)
-    setKeyDraft('')
-    setKeyError('La clave no coincide. Escríbela de nuevo.')
-  }, [])
-
-  const finishAlta = useCallback(() => {
-    if (!created) {
-      return
-    }
-    void navigate(paths.login, {
-      replace: true,
-      state: {
-        altaReady: {
-          businessName: created.businessName,
-          email: created.email,
-        },
-      },
-    })
-  }, [created, navigate])
-
-  function unlock(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const nextKey = keyDraft.trim()
-    if (!nextKey) {
-      setKeyError('Escribe la clave de operador.')
-      return
-    }
-    setKeyError(null)
-    setOperatorKey(nextKey)
-  }
-
   async function onSubmit(values: RegisterFormValues) {
-    if (!operatorKey) {
+    if (!inviteToken) {
       return
     }
 
     setSubmitError(null)
-    setCreated(null)
 
     try {
-      const data = await registerAccount(
-        {
-          ...values,
-          timezone: detectBrowserTimezone(),
-        },
-        operatorKey,
-      )
-      setCreated({
-        businessId: data.user.businessId,
-        ownerName: data.user.name,
+      const data = await registerAccount({
+        name: values.name,
         businessName: values.businessName,
-        email: data.user.email,
+        email: values.email,
+        password: values.password,
+        inviteToken,
+        timezone: detectBrowserTimezone(),
       })
-      reset(registerDefaultValues)
+      establishSession(data.accessToken, data.user, data.refreshToken)
+      void navigate(PANEL_HOME, { replace: true })
     } catch (error) {
-      if (
-        error instanceof ApiRequestError &&
-        error.error.code === 'OPERATOR_UNAUTHORIZED'
-      ) {
-        rejectOperatorKey()
-        return
-      }
-
       const fieldErrors = getAuthFieldErrors(error)
       for (const [field, message] of Object.entries(fieldErrors)) {
         if (
@@ -167,75 +113,33 @@ export function AltaPage() {
         <section className="rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest p-gutter-xl shadow-[0_1px_2px_color-mix(in_oklab,var(--color-light-on-surface)_6%,transparent)]">
           <ApiHealthBanner className="mb-gutter-md rounded border" />
 
-          {operatorKey === null ? (
-            <form className="flex flex-col gap-gutter-md" onSubmit={unlock} noValidate>
-              <div className="flex flex-col gap-gutter-sm">
-                <h1 className="font-headline text-headline-sm text-light-on-surface tracking-tight">
-                  Alta de negocio
-                </h1>
-                <p className="font-body text-body-md text-light-on-surface-variant">
-                  Escribe la clave de operador para dar de alta un negocio.
-                  La clave se queda en esta pestaña y se olvida al cerrarla.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-gutter-xs">
-                <label htmlFor="operatorKey" className={labelClassName}>
-                  Clave de operador
-                </label>
-                <input
-                  id="operatorKey"
-                  type="password"
-                  autoComplete="off"
-                  value={keyDraft}
-                  onChange={(event) => setKeyDraft(event.target.value)}
-                  aria-invalid={keyError ? true : undefined}
-                  className={fieldClassName}
-                />
-                {keyError ? (
-                  <p className={errorClassName} role="alert">
-                    {keyError}
-                  </p>
-                ) : null}
-              </div>
-
-              <button
-                type="submit"
-                className="mt-gutter-sm w-full rounded-md bg-light-primary px-gutter-lg py-gutter-md font-label text-label-lg text-light-on-primary transition-opacity duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
+          {inviteToken.length === 0 ? (
+            <div className="flex flex-col gap-gutter-sm">
+              <h1 className="font-headline text-headline-sm text-light-on-surface tracking-tight">
+                Alta de negocio
+              </h1>
+              <p className="font-body text-body-md text-light-on-surface-variant">
+                El alta se hace con un enlace de invitación. Si ya tienes
+                cuenta, entra por el login.
+              </p>
+              <Link
+                to={paths.login}
+                className="font-label text-label-md text-light-primary hover:underline"
               >
-                Continuar
-              </button>
-            </form>
-          ) : created ? (
-            <>
-              <div className="mb-gutter-lg flex flex-col gap-gutter-sm">
-                <h1 className="font-headline text-headline-sm text-light-on-surface tracking-tight">
-                  Conecta WhatsApp
-                </h1>
-                <p className="font-body text-body-md text-light-on-surface-variant">
-                  {created.businessName} ya tiene cuenta. {created.ownerName} entra con{' '}
-                  {created.email}. Escanea el código para dejar el número conectado. El
-                  asistente queda apagado hasta que lo activen en el panel, cuando
-                  horarios y servicios ya estén cargados.
-                </p>
-              </div>
-              <WhatsappQr
-                businessId={created.businessId}
-                businessName={created.businessName}
-                operatorKey={operatorKey}
-                onOperatorUnauthorized={rejectOperatorKey}
-                onConnected={finishAlta}
-              />
-            </>
+                Ir a iniciar sesión
+              </Link>
+            </div>
           ) : (
             <>
               <div className="mb-gutter-lg flex flex-col gap-gutter-sm">
                 <h1 className="font-headline text-headline-sm text-light-on-surface tracking-tight">
-                  Alta de negocio
+                  Crea la cuenta de tu negocio
                 </h1>
                 <p className="font-body text-body-md text-light-on-surface-variant">
-                  Crea la cuenta del dueño. Al terminar, esta pantalla muestra el
-                  código para conectar WhatsApp.
+                  Elige tu correo y tu contraseña. Después de crear la cuenta
+                  vas a poder entrar al panel. La carga de horarios, servicios
+                  y la conexión de WhatsApp se hacen en las siguientes 24 a 48
+                  horas.
                 </p>
               </div>
 
@@ -282,12 +186,12 @@ export function AltaPage() {
 
                 <div className="flex flex-col gap-gutter-xs">
                   <label htmlFor="email" className={labelClassName}>
-                    Email del dueño
+                    Email
                   </label>
                   <input
                     id="email"
                     type="email"
-                    autoComplete="off"
+                    autoComplete="email"
                     placeholder="dueno@negocio.com"
                     aria-invalid={errors.email ? true : undefined}
                     className={fieldClassName}
@@ -338,6 +242,44 @@ export function AltaPage() {
                   )}
                 </div>
 
+                <div className="flex flex-col gap-gutter-xs">
+                  <label htmlFor="confirmPassword" className={labelClassName}>
+                    Confirmar contraseña
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="confirmPassword"
+                      type={confirmPasswordVisibility.inputType}
+                      autoComplete="new-password"
+                      placeholder="Repite la contraseña"
+                      aria-invalid={errors.confirmPassword ? true : undefined}
+                      className={`${fieldClassName} pr-12`}
+                      {...register('confirmPassword')}
+                    />
+                    <button
+                      type="button"
+                      onClick={confirmPasswordVisibility.toggle}
+                      className="absolute inset-y-0 right-0 inline-flex items-center px-gutter-md text-light-on-surface-variant transition-colors duration-state-change ease-state-change hover:text-light-on-surface"
+                      aria-label={
+                        confirmPasswordVisibility.visible
+                          ? 'Ocultar confirmación de contraseña'
+                          : 'Mostrar confirmación de contraseña'
+                      }
+                    >
+                      {confirmPasswordVisibility.visible ? (
+                        <EyeOff className="size-5" aria-hidden />
+                      ) : (
+                        <Eye className="size-5" aria-hidden />
+                      )}
+                    </button>
+                  </div>
+                  {errors.confirmPassword ? (
+                    <p className={errorClassName}>
+                      {errors.confirmPassword.message}
+                    </p>
+                  ) : null}
+                </div>
+
                 {submitError ? (
                   <p
                     className="rounded bg-destructive/10 px-gutter-md py-gutter-sm font-body text-body-sm text-destructive"
@@ -355,8 +297,8 @@ export function AltaPage() {
                   {isCoolingDown
                     ? 'Espera un momento…'
                     : isSubmitting
-                      ? 'Creando negocio…'
-                      : 'Dar de alta'}
+                      ? 'Creando cuenta…'
+                      : 'Crear cuenta'}
                 </button>
               </form>
             </>

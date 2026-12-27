@@ -13,6 +13,8 @@ export function getAuthSubmitError(error: unknown): string {
       return 'Email o contraseña incorrectos.'
     case 'OPERATOR_UNAUTHORIZED':
       return 'La clave no coincide. Escríbela de nuevo.'
+    case 'INVALID_INVITE':
+      return 'Esta invitación no es válida o ya se usó.'
     case 'EMAIL_TAKEN':
       return 'Ese email ya está registrado.'
     case 'EMAIL_UNCHANGED':

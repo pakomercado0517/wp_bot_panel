@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -13,6 +11,11 @@ import { getMe, logoutServer } from '@/api/auth'
 import { ApiRequestError, setUnauthorizedHandler } from '@/api/client'
 import type { AuthUser } from '@/api/types'
 import {
+  AuthContext,
+  type AuthContextValue,
+  type AuthStatus,
+} from '@/features/auth/auth-context'
+import {
   clearSession,
   getAccessToken,
   getRefreshToken,
@@ -23,26 +26,8 @@ import {
 } from '@/features/auth/session'
 import { loginPath, paths } from '@/routes/paths'
 
-type AuthStatus = 'loading' | 'authenticated' | 'anonymous'
-
 const EXPIRY_WARNING_MS = 90_000
 const EXPIRY_SKEW_MS = 5_000
-
-type AuthContextValue = {
-  status: AuthStatus
-  user: AuthUser | null
-  isAuthenticated: boolean
-  sessionExpiringSoon: boolean
-  establishSession: (
-    accessToken: string,
-    user: AuthUser,
-    refreshToken?: string,
-  ) => void
-  logout: () => void
-  refreshUser: () => Promise<AuthUser | null>
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
@@ -124,7 +109,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clearAuthState, navigate])
 
   useEffect(() => {
-    void refreshUser()
+    void (async () => {
+      await refreshUser()
+    })()
   }, [refreshUser])
 
   useEffect(() => {
@@ -217,12 +204,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext)
-  if (!ctx) {
-    throw new Error('useAuth debe usarse dentro de AuthProvider')
-  }
-  return ctx
 }

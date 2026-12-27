@@ -36,7 +36,16 @@ export const queryKeys = {
   },
   operator: {
     all: ['operator'] as const,
+    businesses: () => [...queryKeys.operator.all, 'businesses'] as const,
+    business: (businessId: string) =>
+      [...queryKeys.operator.all, 'business', businessId] as const,
+    catalog: (businessId: string) =>
+      [...queryKeys.operator.all, 'catalog', businessId] as const,
+    staff: (businessId: string) =>
+      [...queryKeys.operator.all, 'staff', businessId] as const,
     whatsapp: (businessId: string) =>
       [...queryKeys.operator.all, 'whatsapp', businessId] as const,
+    whatsappStatus: (businessId: string) =>
+      [...queryKeys.operator.all, 'whatsapp-status', businessId] as const,
   },
 } as const

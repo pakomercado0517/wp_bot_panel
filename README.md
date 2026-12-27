@@ -52,7 +52,8 @@ Scripts:
 | `/forgot-password` | Solicitar reset                                  |
 | `/reset-password`  | Nueva contraseña                                 |
 | `/verify-email`    | Verificación de correo                           |
-| `/alta`            | Alta de operador / QR WhatsApp (sin enlace en UI)|
+| `/alta`            | Alta del dueño con invitación (sin enlace en UI) |
+| `/operador`        | Consola de operador (sin enlace en UI)           |
 
 `/register` redirige a `/login`.
 

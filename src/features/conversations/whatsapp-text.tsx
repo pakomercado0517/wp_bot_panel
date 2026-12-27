@@ -25,7 +25,7 @@ function stripDelimiters(token: string): { kind: WaMark; value: string } | null 
   return null
 }
 
-export function parseWhatsAppText(text: string): WaSegment[] {
+function parseWhatsAppText(text: string): WaSegment[] {
   const segments: WaSegment[] = []
   let lastIndex = 0
 

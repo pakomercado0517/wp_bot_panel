@@ -6,7 +6,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import { login } from '@/api/auth'
 import { ApiHealthBanner } from '@/components/api-health-banner'
 import { BrandLogo } from '@/components/brand-logo'
-import { useAuth } from '@/features/auth/auth-context'
+import { useAuth } from '@/features/auth/use-auth'
 import {
   getAuthFieldErrors,
   getAuthSubmitError,
@@ -247,8 +247,8 @@ export function LoginPage() {
           </form>
 
           <p className="border-t border-light-outline-variant pt-gutter-md text-center font-body text-body-sm text-light-on-surface-variant">
-            Si aún no tienes acceso, quien opera el servicio da de alta tu
-            negocio.
+            Si aún no tienes acceso, el alta se hace con un enlace de
+            invitación.
           </p>
         </section>
       </div>

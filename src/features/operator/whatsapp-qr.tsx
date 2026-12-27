@@ -17,7 +17,7 @@ type WhatsappQrProps = {
   businessName: string
   operatorKey: string
   onOperatorUnauthorized: () => void
-  onConnected: () => void
+  onConnected?: () => void
 }
 
 function pollInterval(
@@ -89,7 +89,7 @@ export function WhatsappQr({
 
   useEffect(() => {
     if (connected) {
-      onConnected()
+      onConnected?.()
     }
   }, [connected, onConnected])
 
