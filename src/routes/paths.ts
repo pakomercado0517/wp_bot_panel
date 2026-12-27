@@ -5,8 +5,12 @@
 export const paths = {
   home: '/',
   login: '/login',
-  /** Alta de operador. No se enlaza desde el panel ni desde la home. */
+  /** Alta del dueño con invitación. No se enlaza desde el panel ni desde la home. */
   alta: '/alta',
+  /** Consola de operador. No se enlaza desde el panel ni desde la home. */
+  operator: '/operador',
+  operatorBusiness: (businessId: string) =>
+    `/operador/negocios/${encodeURIComponent(businessId)}`,
   register: '/register',
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',

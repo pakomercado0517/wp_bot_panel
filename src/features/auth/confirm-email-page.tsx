@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { confirmEmailChange } from '@/api/auth'
 import { BrandLogo } from '@/components/brand-logo'
-import { useAuth } from '@/features/auth/auth-context'
+import { useAuth } from '@/features/auth/use-auth'
 import { getAuthSubmitError } from '@/features/auth/auth-errors'
 import { PANEL_HOME, paths } from '@/routes/paths'
 

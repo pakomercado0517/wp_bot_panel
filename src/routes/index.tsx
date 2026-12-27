@@ -1,53 +1,78 @@
-import { createBrowserRouter, Navigate, useParams } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { AppShell } from '@/components/app-shell'
-import { ForgotPasswordPage } from '@/features/auth/forgot-password-page'
-import { LoginPage } from '@/features/auth/login-page'
-import { AltaPage } from '@/features/operator/alta-page'
-import { ResetPasswordPage } from '@/features/auth/reset-password-page'
-import { ConfirmEmailPage } from '@/features/auth/confirm-email-page'
-import { VerifyEmailPage } from '@/features/auth/verify-email-page'
-import { AgendaPage } from '@/features/agenda/agenda-page'
-import { BusinessPage } from '@/features/business/business-page'
-import { CatalogPage } from '@/features/catalog/catalog-page'
-import { ConversationsPage } from '@/features/conversations/conversations-page'
-import { HomePage } from '@/features/home/home-page'
-import { NotFoundPage } from '@/features/not-found/not-found-page'
+import { OperatorLayout } from '@/features/operator/operator-layout'
 import {
   guestOnlyMiddleware,
   panelAuthMiddleware,
 } from '@/routes/middleware/auth'
+import { LegacyConversationRedirect } from '@/routes/legacy-conversation-redirect'
 import { PANEL_HOME, paths } from '@/routes/paths'
+import { RouteFallback } from '@/routes/route-fallback'
 import { RootLayout } from '@/routes/root-layout'
 
-function LegacyConversationRedirect() {
-  const { conversationId } = useParams<{ conversationId: string }>()
-  if (!conversationId) {
-    return <Navigate to={paths.panel.conversations} replace />
-  }
-  return <Navigate to={paths.panel.conversationDetail(conversationId)} replace />
+async function loadConversationsPage() {
+  const { ConversationsPage } = await import(
+    '@/features/conversations/conversations-page'
+  )
+  return { Component: ConversationsPage }
 }
 
 /**
  * Para agregar una ruta protegida del panel:
  * 1. Añade el path en `paths.panel` (`src/routes/paths.ts`).
  * 2. Declara el hijo bajo el layout `/panel` (hereda `panelAuthMiddleware`).
+ * 3. Carga la página con `lazy`, no con un import estático.
  */
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
+    HydrateFallback: RouteFallback,
     children: [
       {
         path: paths.home,
-        element: <HomePage />,
+        lazy: async () => {
+          const { HomePage } = await import('@/features/home/home-page')
+          return { Component: HomePage }
+        },
       },
       {
         path: paths.login,
         middleware: guestOnlyMiddleware,
-        element: <LoginPage />,
+        lazy: async () => {
+          const { LoginPage } = await import('@/features/auth/login-page')
+          return { Component: LoginPage }
+        },
       },
       {
         path: paths.alta,
-        element: <AltaPage />,
+        lazy: async () => {
+          const { AltaPage } = await import('@/features/alta/alta-page')
+          return { Component: AltaPage }
+        },
+      },
+      {
+        path: paths.operator,
+        element: <OperatorLayout />,
+        children: [
+          {
+            index: true,
+            lazy: async () => {
+              const { OperatorBusinessesPage } = await import(
+                '@/features/operator/businesses-page'
+              )
+              return { Component: OperatorBusinessesPage }
+            },
+          },
+          {
+            path: 'negocios/:businessId',
+            lazy: async () => {
+              const { OperatorBusinessDetailPage } = await import(
+                '@/features/operator/business-detail-page'
+              )
+              return { Component: OperatorBusinessDetailPage }
+            },
+          },
+        ],
       },
       {
         path: paths.register,
@@ -56,19 +81,39 @@ export const router = createBrowserRouter([
       {
         path: paths.forgotPassword,
         middleware: guestOnlyMiddleware,
-        element: <ForgotPasswordPage />,
+        lazy: async () => {
+          const { ForgotPasswordPage } = await import(
+            '@/features/auth/forgot-password-page'
+          )
+          return { Component: ForgotPasswordPage }
+        },
       },
       {
         path: paths.resetPassword,
-        element: <ResetPasswordPage />,
+        lazy: async () => {
+          const { ResetPasswordPage } = await import(
+            '@/features/auth/reset-password-page'
+          )
+          return { Component: ResetPasswordPage }
+        },
       },
       {
         path: paths.verifyEmail,
-        element: <VerifyEmailPage />,
+        lazy: async () => {
+          const { VerifyEmailPage } = await import(
+            '@/features/auth/verify-email-page'
+          )
+          return { Component: VerifyEmailPage }
+        },
       },
       {
         path: paths.confirmEmail,
-        element: <ConfirmEmailPage />,
+        lazy: async () => {
+          const { ConfirmEmailPage } = await import(
+            '@/features/auth/confirm-email-page'
+          )
+          return { Component: ConfirmEmailPage }
+        },
       },
       {
         path: paths.panel.root,
@@ -81,23 +126,38 @@ export const router = createBrowserRouter([
           },
           {
             path: 'conversations',
-            element: <ConversationsPage />,
+            lazy: loadConversationsPage,
           },
           {
             path: 'conversations/:conversationId',
-            element: <ConversationsPage />,
+            lazy: loadConversationsPage,
           },
           {
             path: 'business',
-            element: <BusinessPage />,
+            lazy: async () => {
+              const { BusinessPage } = await import(
+                '@/features/business/business-page'
+              )
+              return { Component: BusinessPage }
+            },
           },
           {
             path: 'catalog',
-            element: <CatalogPage />,
+            lazy: async () => {
+              const { CatalogPage } = await import(
+                '@/features/catalog/catalog-page'
+              )
+              return { Component: CatalogPage }
+            },
           },
           {
             path: 'agenda',
-            element: <AgendaPage />,
+            lazy: async () => {
+              const { AgendaPage } = await import(
+                '@/features/agenda/agenda-page'
+              )
+              return { Component: AgendaPage }
+            },
           },
         ],
       },
@@ -124,7 +184,12 @@ export const router = createBrowserRouter([
       },
       {
         path: '*',
-        element: <NotFoundPage />,
+        lazy: async () => {
+          const { NotFoundPage } = await import(
+            '@/features/not-found/not-found-page'
+          )
+          return { Component: NotFoundPage }
+        },
       },
     ],
   },

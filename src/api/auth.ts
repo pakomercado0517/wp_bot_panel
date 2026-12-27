@@ -7,6 +7,7 @@ export type LoginPayload = {
 }
 
 export type RegisterPayload = {
+  inviteToken: string
   email: string
   password: string
   name: string
@@ -27,17 +28,11 @@ export function login(payload: LoginPayload): Promise<AuthResponse> {
   })
 }
 
-export function register(
-  payload: RegisterPayload,
-  operatorKey: string,
-): Promise<AuthResponse> {
+export function register(payload: RegisterPayload): Promise<AuthResponse> {
   return api<AuthResponse>('/api/auth/register', {
     method: 'POST',
     body: JSON.stringify(payload),
     auth: false,
-    headers: {
-      'X-Operator-Key': operatorKey,
-    },
   })
 }
 

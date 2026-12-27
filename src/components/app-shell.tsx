@@ -3,8 +3,9 @@ import { Outlet } from 'react-router'
 import { AlertTriangle, LogOut, Mail } from 'lucide-react'
 import { resendVerification } from '@/api/auth'
 import { ApiHealthBanner } from '@/components/api-health-banner'
+import { InstallationBanner } from '@/components/installation-banner'
 import { PanelNav } from '@/components/panel-nav'
-import { useAuth } from '@/features/auth/auth-context'
+import { useAuth } from '@/features/auth/use-auth'
 import { WhatsappReconnect } from '@/features/business/whatsapp-reconnect'
 
 function initialsFromName(name: string): string {
@@ -57,6 +58,7 @@ export function AppShell() {
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <ApiHealthBanner />
+        <InstallationBanner />
         {user && user.emailVerified === false ? (
           <div
             role="status"

@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { BrandLogo } from '@/components/brand-logo'
-import { useAuth } from '@/features/auth/auth-context'
+import { useAuth } from '@/features/auth/use-auth'
 import { PANEL_HOME, paths } from '@/routes/paths'
 
 export function NotFoundPage() {
