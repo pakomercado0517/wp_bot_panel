@@ -21,6 +21,8 @@ import {
   WEEKDAY_LABELS,
   type BusinessFormValues,
 } from '@/features/business/business-schema'
+import { MyPlanSection } from '@/features/billing/my-plan-section'
+import { useBilling } from '@/features/billing/use-billing'
 import { cn } from '@/lib/utils'
 
 const fieldClassName =
@@ -120,6 +122,7 @@ export function BusinessPage() {
   const queryClient = useQueryClient()
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [saveHint, setSaveHint] = useState(false)
+  const suspended = useBilling().data?.status === 'SUSPENDED'
 
   const businessQuery = useQuery({
     queryKey: queryKeys.business.detail(),
@@ -233,6 +236,10 @@ export function BusinessPage() {
       <main className="min-h-0 flex-1 overflow-y-auto px-gutter-lg py-gutter-lg">
         <div className="mx-auto flex max-w-3xl flex-col gap-gutter-lg">
         {business.isBotActive === false ? <BotOffTemplateNotice /> : null}
+        <MyPlanSection
+          businessName={business.name}
+          timezone={business.timezone}
+        />
         <form
           onSubmit={(event) => {
             void handleSubmit(onSubmit)(event)
@@ -261,7 +268,11 @@ export function BusinessPage() {
               <div>
                 <dt className="font-label text-label-sm">Bot</dt>
                 <dd className="text-light-on-surface">
-                  {business.isBotActive ? 'Activo' : 'Apagado'}
+                  {!business.isBotActive
+                    ? 'Apagado'
+                    : suspended
+                      ? 'Suspendido por pago'
+                      : 'Activo'}
                 </dd>
               </div>
             </dl>

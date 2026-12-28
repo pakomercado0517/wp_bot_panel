@@ -16,6 +16,7 @@ import { BrandLogo } from '@/components/brand-logo'
 import { getAuthSubmitError } from '@/features/auth/auth-errors'
 import { HoursCsvImport } from '@/features/business/hours-csv-import'
 import { CatalogCsvImport } from '@/features/catalog/catalog-csv-import'
+import { BillingSection } from '@/features/operator/billing-section'
 import { useOperatorKey } from '@/features/operator/use-operator-key'
 import { WhatsappQr } from '@/features/operator/whatsapp-qr'
 import { paths } from '@/routes/paths'
@@ -157,6 +158,15 @@ export function OperatorBusinessDetailPage() {
                 {business.isBotActive ? 'encendido' : 'apagado'}.
               </p>
             </header>
+
+            <BillingSection
+              key={businessId}
+              businessId={businessId}
+              businessName={business.name}
+              timezone={business.timezone}
+              operatorKey={operatorKey}
+              onOperatorUnauthorized={rejectOperatorKey}
+            />
 
             <HoursCsvImport
               formIsDirty={false}

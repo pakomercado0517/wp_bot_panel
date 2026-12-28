@@ -10,6 +10,10 @@ import { ApiRequestError } from '@/api/client'
 import { queryKeys } from '@/api/query-keys'
 import { BrandLogo } from '@/components/brand-logo'
 import { getAuthSubmitError } from '@/features/auth/auth-errors'
+import {
+  billingStatusClassName,
+  billingStatusLabel,
+} from '@/features/operator/billing-ui'
 import { useOperatorKey } from '@/features/operator/use-operator-key'
 import { paths } from '@/routes/paths'
 
@@ -191,8 +195,13 @@ export function OperatorBusinessesPage() {
                 <span className="font-body text-body-sm text-light-on-surface-variant">
                   {business.ownerEmail || 'Sin correo de dueño'}
                 </span>
-                <span className="font-body text-body-sm text-light-on-surface-variant">
-                  Bot {business.isBotActive ? 'encendido' : 'apagado'}
+                <span className="flex flex-wrap items-center gap-gutter-sm">
+                  <span className="font-body text-body-sm text-light-on-surface-variant">
+                    Bot {business.isBotActive ? 'encendido' : 'apagado'}
+                  </span>
+                  <span className={billingStatusClassName(business.billingStatus)}>
+                    {billingStatusLabel(business.billingStatus, business.paidUntil)}
+                  </span>
                 </span>
                 <BusinessWhatsappState
                   businessId={business.id}
