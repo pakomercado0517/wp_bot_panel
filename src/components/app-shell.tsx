@@ -6,6 +6,7 @@ import { ApiHealthBanner } from '@/components/api-health-banner'
 import { InstallationBanner } from '@/components/installation-banner'
 import { PanelNav } from '@/components/panel-nav'
 import { useAuth } from '@/features/auth/use-auth'
+import { BillingBanner } from '@/features/billing/billing-banner'
 import { WhatsappReconnect } from '@/features/business/whatsapp-reconnect'
 
 function initialsFromName(name: string): string {
@@ -59,6 +60,7 @@ export function AppShell() {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <ApiHealthBanner />
         <InstallationBanner />
+        <BillingBanner />
         {user && user.emailVerified === false ? (
           <div
             role="status"

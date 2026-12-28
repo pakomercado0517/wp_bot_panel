@@ -252,6 +252,65 @@ export type AppointmentBookResponse = {
   appointments: AppointmentBookItem[]
 }
 
+export type BillingStatus = 'EXEMPT' | 'ACTIVE' | 'GRACE' | 'SUSPENDED'
+
+export type PaymentMethod = 'SPEI' | 'CASH' | 'DEBIT_CARD' | 'CREDIT_CARD'
+
+export type Payment = {
+  id: string
+  /** Monto formateado con 2 decimales (ej. `"500.00"`). */
+  amount: string
+  currency: string
+  method: PaymentMethod
+  reference: string | null
+  /** Fecha de calendario `YYYY-MM-DD`. */
+  paidOn: string
+  months: number
+  periodStart: string
+  periodEnd: string
+  voidedAt: string | null
+  createdAt: string
+}
+
+export type OperatorBilling = {
+  status: BillingStatus
+  billingExempt: boolean
+  paidUntil: string | null
+  graceEndsAt: string | null
+}
+
+export type TransferDetails = {
+  beneficiary: string
+  bank: string
+  clabe: string
+}
+
+export type OwnerBilling = {
+  status: BillingStatus
+  paidUntil: string | null
+  graceEndsAt: string | null
+  transfer: TransferDetails | null
+}
+
+export type CreatePaymentBody = {
+  /** Number positivo con máximo 2 decimales. */
+  amount: number
+  method: PaymentMethod
+  reference?: string
+  paidOn: string
+  months: number
+}
+
+export type UpdateSubscriptionBody = {
+  billingExempt?: boolean
+  paidUntilDate?: string | null
+}
+
+export type PaymentMutationResponse = {
+  payment: Payment
+  billing: OperatorBilling
+}
+
 export type ValidationErrorDetails = {
   formErrors?: string[]
   fieldErrors?: Record<string, string[] | undefined>

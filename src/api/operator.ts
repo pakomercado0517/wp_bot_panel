@@ -1,13 +1,19 @@
 import { api } from '@/api/client'
 import type {
+  BillingStatus,
   BotStatusResponse,
   BusinessSettings,
   CatalogItem,
+  CreatePaymentBody,
   CreateStaffBody,
   ImportCatalogBody,
+  OperatorBilling,
+  Payment,
+  PaymentMutationResponse,
   StaffMember,
   UpdateBotBody,
   UpdateBusinessBody,
+  UpdateSubscriptionBody,
   WhatsappConnection,
 } from '@/api/types'
 
@@ -22,6 +28,8 @@ export type OperatorBusinessListItem = {
   ownerEmail: string
   createdAt: string
   isBotActive: boolean
+  billingStatus: BillingStatus
+  paidUntil: string | null
 }
 
 function operatorHeaders(operatorKey: string): HeadersInit {
@@ -164,6 +172,81 @@ export function getOperatorWhatsapp(
     `/api/operator/businesses/${encodeURIComponent(businessId)}/whatsapp`,
     {
       method: 'GET',
+      auth: false,
+      headers: operatorHeaders(operatorKey),
+    },
+  )
+}
+
+export function getOperatorBilling(
+  businessId: string,
+  operatorKey: string,
+): Promise<OperatorBilling> {
+  return api<OperatorBilling>(
+    `/api/operator/businesses/${encodeURIComponent(businessId)}/billing`,
+    {
+      method: 'GET',
+      auth: false,
+      headers: operatorHeaders(operatorKey),
+    },
+  )
+}
+
+export function listOperatorPayments(
+  businessId: string,
+  operatorKey: string,
+): Promise<Payment[]> {
+  return api<Payment[]>(
+    `/api/operator/businesses/${encodeURIComponent(businessId)}/payments`,
+    {
+      method: 'GET',
+      auth: false,
+      headers: operatorHeaders(operatorKey),
+    },
+  )
+}
+
+export function createOperatorPayment(
+  businessId: string,
+  body: CreatePaymentBody,
+  operatorKey: string,
+): Promise<PaymentMutationResponse> {
+  return api<PaymentMutationResponse>(
+    `/api/operator/businesses/${encodeURIComponent(businessId)}/payments`,
+    {
+      method: 'POST',
+      body: JSON.stringify(body),
+      auth: false,
+      headers: operatorHeaders(operatorKey),
+    },
+  )
+}
+
+export function voidOperatorPayment(
+  businessId: string,
+  paymentId: string,
+  operatorKey: string,
+): Promise<PaymentMutationResponse> {
+  return api<PaymentMutationResponse>(
+    `/api/operator/businesses/${encodeURIComponent(businessId)}/payments/${encodeURIComponent(paymentId)}/void`,
+    {
+      method: 'POST',
+      auth: false,
+      headers: operatorHeaders(operatorKey),
+    },
+  )
+}
+
+export function updateOperatorSubscription(
+  businessId: string,
+  body: UpdateSubscriptionBody,
+  operatorKey: string,
+): Promise<OperatorBilling> {
+  return api<OperatorBilling>(
+    `/api/operator/businesses/${encodeURIComponent(businessId)}/subscription`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(body),
       auth: false,
       headers: operatorHeaders(operatorKey),
     },
