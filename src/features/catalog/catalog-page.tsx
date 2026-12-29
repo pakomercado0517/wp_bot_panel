@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -117,6 +117,7 @@ export function CatalogPage() {
   const [listError, setListError] = useState<string | null>(null)
   const [availabilityFilter, setAvailabilityFilter] =
     useState<CatalogAvailabilityFilter>('all')
+  const formSectionRef = useRef<HTMLElement>(null)
 
   const catalogQuery = useQuery({
     queryKey: queryKeys.catalog.list(),
@@ -133,6 +134,7 @@ export function CatalogPage() {
     handleSubmit,
     reset,
     setError,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<CatalogFormInput, unknown, CatalogFormValues>({
     resolver: zodResolver(catalogFormSchema),
@@ -253,6 +255,15 @@ export function CatalogPage() {
   const saving =
     isSubmitting || createMutation.isPending || updateMutation.isPending
 
+  useEffect(() => {
+    if (!isFormOpen) return
+    formSectionRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+    setFocus('name')
+  }, [editingId, isFormOpen, setFocus])
+
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <main className="min-h-0 flex-1 overflow-y-auto p-gutter-md md:p-gutter-lg">
@@ -351,7 +362,8 @@ export function CatalogPage() {
 
           {isFormOpen ? (
             <section
-              className="rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg"
+              ref={formSectionRef}
+              className="scroll-mt-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg"
               aria-labelledby="catalog-form-heading"
             >
               <h2
@@ -529,6 +541,8 @@ export function CatalogPage() {
                     item.isAvailable
                       ? 'bg-light-surface-container-lowest'
                       : 'bg-light-surface-container-low',
+                    editingId === item.id &&
+                      'border-light-primary ring-1 ring-light-primary',
                   )}
                 >
                   <div className="flex min-w-0 flex-1 flex-col gap-gutter-sm md:gap-gutter-xs">
